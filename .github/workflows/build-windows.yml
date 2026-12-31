@@ -19,7 +19,7 @@ jobs:
           node-version: '20'
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Build web bundle for Electron
         env:
@@ -27,7 +27,7 @@ jobs:
         run: npm run build
 
       - name: Install Electron & Builder
-        run: npm install -D electron electron-builder
+        run: npm install -D --legacy-peer-deps electron electron-builder
 
       - name: Package Windows EXE
         run: npx electron-builder --win --publish never --config electron-builder.json
