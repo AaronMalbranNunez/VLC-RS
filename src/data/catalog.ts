@@ -1,4 +1,10 @@
 import { EqPresetId, MediaTrack, Playlist, VideoFxSettings } from '../types/media';
+import neotokyoImg from '../assets/images/video_frame_neotokyo_1798679769194.jpg';
+import bladerunnerImg from '../assets/images/thumb_bladerunner_grade_1798679769019.jpg';
+import synthwaveImg from '../assets/images/thumb_synthwave_tokyo_1798679770885.jpg';
+import duneImg from '../assets/images/thumb_dune_imax_1798679769524.jpg';
+import akiraImg from '../assets/images/thumb_akira_remaster_1798679769996.jpg';
+import orbitalImg from '../assets/images/thumb_orbital_timelapse_1798679771353.jpg';
 
 export const EQ_FREQUENCIES = [
   '60',
@@ -51,7 +57,7 @@ export const INITIAL_TRACKS: MediaTrack[] = [
     resolution: 'H.265 / HEVC 10-bit · 3840x2160',
     audioSpec: 'DTS-HD MA 5.1 · 48.0 kHz',
     decoder: 'Vulkan Video · Zero-Copy',
-    thumbnail: '/src/assets/images/video_frame_neotokyo_1798679769194.jpg',
+    thumbnail: neotokyoImg,
     subtitles: [
       {
         startPct: 0,
@@ -82,7 +88,7 @@ export const INITIAL_TRACKS: MediaTrack[] = [
     resolution: 'Apple ProRes 422 HQ · 3840x2160 · 23.976 fps',
     audioSpec: 'PCM 24-bit · 48.0 kHz Estéreo',
     decoder: 'FFmpeg 7.1 · LUT Rec.2020',
-    thumbnail: '/src/assets/images/thumb_bladerunner_grade_1798679769019.jpg',
+    thumbnail: bladerunnerImg,
     subtitles: [
       {
         startPct: 0,
@@ -108,7 +114,7 @@ export const INITIAL_TRACKS: MediaTrack[] = [
     resolution: 'Audio sin pérdida · Portada 16:9',
     audioSpec: 'FLAC 24-bit · 96.0 kHz Estéreo',
     decoder: 'Motor DSP Rust · 32-bit Float',
-    thumbnail: '/src/assets/images/thumb_synthwave_tokyo_1798679770885.jpg',
+    thumbnail: synthwaveImg,
     isAudioOnly: true,
     subtitles: [
       {
@@ -130,7 +136,7 @@ export const INITIAL_TRACKS: MediaTrack[] = [
     resolution: 'ProRes 4444 XQ · 4096x2864',
     audioSpec: 'Dolby Atmos TrueHD · 48.0 kHz',
     decoder: 'Vulkan Video · HDR10+',
-    thumbnail: '/src/assets/images/thumb_dune_imax_1798679769524.jpg',
+    thumbnail: duneImg,
     subtitles: [
       {
         startPct: 0,
@@ -156,7 +162,7 @@ export const INITIAL_TRACKS: MediaTrack[] = [
     resolution: 'HEVC Main10 · 3840x2160 · 24 fps',
     audioSpec: 'JP TrueHD 5.1 · Sub ES/EN',
     decoder: 'Vulkan Video · Zero-Copy',
-    thumbnail: '/src/assets/images/thumb_akira_remaster_1798679769996.jpg',
+    thumbnail: akiraImg,
     subtitles: [
       {
         startPct: 0,
@@ -182,7 +188,7 @@ export const INITIAL_TRACKS: MediaTrack[] = [
     resolution: 'VP9 Profile 2 · 7680x4320 · 60 fps',
     audioSpec: 'Opus 510 kbps · 48.0 kHz',
     decoder: 'GPU AV1/VP9 · Tone-Map HDR',
-    thumbnail: '/src/assets/images/thumb_orbital_timelapse_1798679771353.jpg',
+    thumbnail: orbitalImg,
     subtitles: [
       {
         startPct: 0,
