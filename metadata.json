@@ -1,0 +1,6 @@
+{
+  "name": "VLC-RS",
+  "description": "Reproductor multimedia de escritorio, biblioteca, gestor de listas de reproducción y selector de temas visuales en cuatro paletas oscuras.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

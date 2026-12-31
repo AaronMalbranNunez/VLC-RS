@@ -1,0 +1,965 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VLC-RS — Desktop Media Player</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="70db1bea2ed0d6f3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'charcoal-bg': '#14161A',
+        'slate-surface': '#181A1F',
+        'vibrant-orange': '#FF8800',
+        'primary': '#FF8800',
+        'on-primary': '#14161A',
+        'primary-container': '#2F1400',
+        'on-primary-container': '#FFB781',
+        'primary-soft': '#DD7500',
+        'on-primary-soft': '#14161A',
+        'surface': '#14161A',
+        'on-surface': '#E2E2E8',
+        'surface-container': '#181A1F',
+        'on-surface-container': '#E2E2E8',
+        'surface-container-high': '#2F3035',
+        'on-surface-container-high': '#FFFFFF',
+        'surface-variant': '#1A1C20',
+        'on-surface-variant': '#AAABB0',
+        'outline': '#45474B',
+        'outline-variant': '#2F3035',
+        'success': '#34D399',
+        'on-success': '#14161A',
+        'error': '#FF5449',
+        'on-error': '#14161A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-toggle': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Ambient orange viewport glow */
+    .viewport-glow {
+      box-shadow: 0 0 40px rgba(255, 136, 0, 0.12), 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Floating modal shadow */
+    .floating-panel-shadow {
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    /* Ultra-sleek horizontal range inputs */
+    input[type="range"].vlc-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].vlc-range::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 9999px;
+      background: #2F3035;
+    }
+    input[type="range"].vlc-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: #FF8800;
+      margin-top: -3.5px;
+      box-shadow: 0 0 0 2px #14161A, 0 0 8px rgba(255, 136, 0, 0.45);
+    }
+    input[type="range"].vlc-range::-moz-range-track {
+      height: 3px;
+      border-radius: 9999px;
+      background: #2F3035;
+    }
+    input[type="range"].vlc-range::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: #FF8800;
+      border: 2px solid #14161A;
+    }
+
+    /* Invisible vertical range overlay for custom EQ faders */
+    input[type="range"].eq-vertical-overlay {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      -webkit-appearance: slider-vertical;
+      width: 24px;
+      height: 104px;
+      opacity: 0;
+      cursor: ns-resize;
+    }
+
+    /* Thin dark scrollbar for playlist */
+    .vlc-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .vlc-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .vlc-scroll::-webkit-scrollbar-thumb {
+      background: #2F3035;
+      border-radius: 9999px;
+    }
+    .vlc-scroll::-webkit-scrollbar-thumb:hover {
+      background: #45474B;
+    }
+  </style>
+</head>
+<body class="bg-charcoal-bg text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col bg-charcoal-bg text-on-surface">
+
+    <!-- 1. TOP MENU BAR -->
+    <header class="flex items-center justify-between px-gutter-lg py-gutter-xs bg-slate-surface border-b border-outline-variant shrink-0">
+      <div class="flex items-center gap-gutter-md">
+        <!-- Rust + VLC-RS Brand Mark -->
+        <div class="flex items-center gap-gutter-sm pr-gutter-md border-r border-outline-variant">
+          <svg class="w-5 h-5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"></circle>
+            <path d="M12 4.5L16.5 17.5H7.5L12 4.5Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+            <line x1="9" y1="13" x2="15" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line>
+          </svg>
+          <span data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface tracking-tight">VLC-RS</span>
+        </div>
+
+        <!-- Compact Menu Items -->
+        <nav aria-label="Application menu">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex items-center gap-gutter-xs">
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Medio</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Reproducción</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Audio</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Vídeo</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Subtítulos</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Herramientas</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Ver</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Ayuda</span></button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Subtle Status Pill -->
+      <div class="flex items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-charcoal-bg border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Rust · <span class="text-on-surface">FFmpeg Listo</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE: CENTRAL VIDEO VIEWPORT + RIGHT COLLAPSIBLE PLAYLIST SIDEBAR -->
+    <main class="flex-1 flex min-h-0 overflow-hidden">
+
+      <!-- 2. CENTRAL VIDEO VIEWPORT -->
+      <section aria-label="Visor de vídeo" class="flex-1 relative flex items-center justify-center p-gutter-md bg-charcoal-bg min-w-0">
+        <!-- 16:9 Video Canvas -->
+        <div class="relative w-full max-h-full aspect-video rounded-md overflow-hidden border border-primary/25 viewport-glow bg-surface-variant">
+          <img id="video-canvas-img" src="https://lh3.googleusercontent.com/aida/ALJJyrDcCQlTg9z8PvFJbvHkZX68jU8nNlekucaqJKf7J65jeTkeatYif_eVp6aVzRdW-5LQGa4w_hhj8bl_yYGfncxX-axk80OtrUK1b-CdkaNS6mQ6d2oKqhomCPF_et2tMyTjkfeXCdD1JteuX5I2aFMlwsdX4gW7jgQad8P___0w1UqbtQ7RBQ0UYE5nEHnaO_OgdM3l4OqmOid5RhHsJgLLg4cPQKuXODDuqI6XRGi4jujfczYNKPNYEr8pCro" alt="Fotograma de reproducción de NeoTokyo 2088 HDR Director Cut" class="w-full h-full object-cover transition-transform duration-panel-toggle" data-stitch-original-src="a355800543d5de1b===../../images/video_frame_cinema.jpg">
+
+          <!-- Top & Bottom Subtle Scrims for Legibility -->
+          <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-charcoal-bg/85 to-transparent pointer-events-none"></div>
+          <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-charcoal-bg/90 to-transparent pointer-events-none"></div>
+
+          <!-- Centered Media Title -->
+          <div class="absolute inset-x-0 top-gutter-md flex items-center justify-center pointer-events-none px-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-charcoal-bg/60 backdrop-blur-md">
+              <span data-design-text-token="title-sm" id="active-media-title" class="font-headline text-title-sm text-on-surface">NeoTokyo_2088_HDR_DirectorCut.mkv</span>
+              <span class="w-1 h-1 rounded-full bg-outline" aria-hidden="true"></span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">4K HEVC</span>
+            </div>
+          </div>
+
+          <!-- Clean Subtitle Overlay at Bottom -->
+          <div class="absolute inset-x-0 bottom-gutter-lg flex justify-center px-gutter-xl pointer-events-none">
+            <p id="subtitle-overlay" data-design-text-token="title-md" class="px-gutter-lg py-gutter-xs rounded-full bg-charcoal-bg/75 backdrop-blur-md text-on-surface font-body text-title-md text-center">
+              Los sensores de la autopista están apagados — quédate bajo las luces de sodio.
+            </p>
+          </div>
+        </div>
+
+        <!-- 5. FLOATING TOOL PANEL (Audio & Video Effects) -->
+        <aside id="effects-modal" aria-label="Efectos de Audio y Vídeo" class="absolute right-gutter-lg top-28 z-20 w-96 rounded-lg bg-slate-surface/90 backdrop-blur-xl border-t-2 border-t-primary/70 floating-panel-shadow overflow-hidden">
+          <!-- Modal Header -->
+          <div class="flex items-center justify-between px-gutter-lg py-gutter-sm border-b border-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-sm text-primary" aria-hidden="true">tune</span>
+              <h2 data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface">Efectos de Audio y Vídeo</h2>
+            </div>
+            <button id="close-effects-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cerrar efectos" class="inline-flex items-center justify-center w-6 h-6 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <!-- Tabbed Content (Copied from Component Kit tabs-horizontal) -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="p-gutter-md">
+            <div role="tablist" aria-label="Secciones de efectos" class="flex items-center gap-gutter-xs p-gutter-xs rounded bg-charcoal-bg border border-outline-variant">
+              <button role="tab" id="tab-eq" aria-selected="true" aria-controls="panel-eq" tabindex="0" class="effects-tab flex-1 px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Ecualizador</span>
+              </button>
+              <button role="tab" id="tab-vfx" aria-selected="false" aria-controls="panel-vfx" tabindex="-1" class="effects-tab flex-1 px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Vídeo FX</span>
+              </button>
+              <button role="tab" id="tab-subs" aria-selected="false" aria-controls="panel-subs" tabindex="-1" class="effects-tab flex-1 px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Subtítulos</span>
+              </button>
+            </div>
+
+            <!-- Panel 1: Audio EQ -->
+            <div role="tabpanel" id="panel-eq" aria-labelledby="tab-eq" tabindex="0" class="mt-gutter-md flex flex-col gap-gutter-md">
+              <!-- EQ Presets -->
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" data-preset="flat" class="eq-preset px-gutter-sm py-gutter-xs rounded-sm bg-charcoal-bg text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">Plano</span></button>
+                <button type="button" data-preset="rock" class="eq-preset px-gutter-sm py-gutter-xs rounded-sm bg-primary/15 border border-primary/50 text-primary font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">Rock</span></button>
+                <button type="button" data-preset="pop" class="eq-preset px-gutter-sm py-gutter-xs rounded-sm bg-charcoal-bg text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">Pop</span></button>
+                <button type="button" data-preset="jazz" class="eq-preset px-gutter-sm py-gutter-xs rounded-sm bg-charcoal-bg text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">Jazz</span></button>
+                <button type="button" data-preset="bass" class="eq-preset px-gutter-sm py-gutter-xs rounded-sm bg-charcoal-bg text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">Graves</span></button>
+                <button type="button" data-preset="vocal" class="eq-preset px-gutter-sm py-gutter-xs rounded-sm bg-charcoal-bg text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">Voz</span></button>
+              </div>
+
+              <!-- 10-Band Studio Faders (60Hz to 16kHz) -->
+              <div class="grid grid-cols-10 gap-gutter-xs py-gutter-md px-gutter-sm rounded bg-charcoal-bg border border-outline-variant">
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-primary tabular-nums">+4</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 67%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(67% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="4" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="60Hz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">60</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-primary tabular-nums">+3</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 62%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(62% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="3" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="170Hz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">170</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-on-surface-variant tabular-nums">0</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 50%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(50% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="0" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="310Hz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">310</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-on-surface-variant tabular-nums">-2</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 42%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(42% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="-2" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="600Hz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">600</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-on-surface-variant tabular-nums">-1</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 46%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(46% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="-1" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="1kHz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">1k</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-primary tabular-nums">+2</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 58%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(58% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="2" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="3kHz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">3k</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-primary tabular-nums">+4</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 67%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(67% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="4" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="6kHz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">6k</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-primary tabular-nums">+5</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 71%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(71% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="5" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="12kHz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">12k</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-primary tabular-nums">+4</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 67%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(67% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="4" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="14kHz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">14k</span>
+                </div>
+                <div class="flex flex-col items-center gap-gutter-xs">
+                  <span class="eq-val font-mono text-mono-sm text-primary tabular-nums">+3</span>
+                  <div class="relative w-6 h-24 flex items-center justify-center">
+                    <div class="w-0.5 h-full rounded-full bg-surface-container-high relative">
+                      <div class="absolute inset-x-0 top-1/2 h-px bg-outline -mx-1"></div>
+                      <div class="eq-fill absolute bottom-0 inset-x-0 rounded-full bg-primary" style="height: 62%;"></div>
+                      <div class="eq-thumb absolute left-1/2 -translate-x-1/2 w-3 h-1 rounded-full bg-on-surface shadow" style="bottom: calc(62% - 2px);"></div>
+                    </div>
+                    <input type="range" min="-12" max="12" value="3" class="eq-band eq-vertical-overlay absolute inset-0" aria-label="16kHz band">
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">16k</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Video FX -->
+            <div role="tabpanel" id="panel-vfx" aria-labelledby="tab-vfx" tabindex="0" hidden class="mt-gutter-md flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <div class="flex justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Brillo</span>
+                    <span id="vfx-brightness-val" class="font-mono text-mono-sm text-primary tabular-nums">100%</span>
+                  </div>
+                  <input id="vfx-brightness" type="range" min="50" max="150" value="100" class="vlc-range w-full">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <div class="flex justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Contraste</span>
+                    <span id="vfx-contrast-val" class="font-mono text-mono-sm text-primary tabular-nums">100%</span>
+                  </div>
+                  <input id="vfx-contrast" type="range" min="50" max="150" value="100" class="vlc-range w-full">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <div class="flex justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Saturación</span>
+                    <span id="vfx-saturation-val" class="font-mono text-mono-sm text-primary tabular-nums">100%</span>
+                  </div>
+                  <input id="vfx-saturation" type="range" min="0" max="200" value="100" class="vlc-range w-full">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <div class="flex justify-between">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Gamma</span>
+                    <span id="vfx-gamma-val" class="font-mono text-mono-sm text-primary tabular-nums">1.00</span>
+                  </div>
+                  <input id="vfx-gamma" type="range" min="50" max="150" value="100" class="vlc-range w-full">
+                </label>
+              </div>
+
+              <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Relación</span>
+                  <select class="rounded-sm bg-charcoal-bg border border-outline-variant text-on-surface font-mono text-mono-sm px-gutter-sm py-gutter-xs focus:border-primary focus:ring-0">
+                    <option>16:9</option>
+                    <option>21:9</option>
+                    <option>4:3</option>
+                    <option>Origen</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Rotación</span>
+                  <select id="vfx-rotate" class="rounded-sm bg-charcoal-bg border border-outline-variant text-on-surface font-mono text-mono-sm px-gutter-sm py-gutter-xs focus:border-primary focus:ring-0">
+                    <option value="0">0°</option>
+                    <option value="90">90°</option>
+                    <option value="180">180°</option>
+                    <option value="270">270°</option>
+                  </select>
+                </label>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Voltear</span>
+                  <div class="flex items-center gap-gutter-xs">
+                    <button id="flip-h-btn" type="button" class="flex-1 px-gutter-sm py-gutter-xs rounded-sm bg-charcoal-bg border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm">H</button>
+                    <button id="flip-v-btn" type="button" class="flex-1 px-gutter-sm py-gutter-xs rounded-sm bg-charcoal-bg border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm">V</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Subtitles -->
+            <div role="tabpanel" id="panel-subs" aria-labelledby="tab-subs" tabindex="0" hidden class="mt-gutter-md flex flex-col gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Tamaño de fuente</span>
+                  <span id="sub-size-val" class="font-mono text-mono-sm text-primary tabular-nums">16px</span>
+                </div>
+                <input id="sub-size-slider" type="range" min="12" max="28" value="16" class="vlc-range w-full">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Retraso de sincronía</span>
+                  <span id="sub-delay-val" class="font-mono text-mono-sm text-primary tabular-nums">0.0s</span>
+                </div>
+                <input id="sub-delay-slider" type="range" min="-50" max="50" value="0" class="vlc-range w-full">
+              </label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Media Info Quick Popover (Hidden by default, toggled via bottom bar) -->
+        <aside id="media-info-panel" hidden aria-label="Información del medio" class="absolute right-gutter-xl bottom-gutter-xl z-20 w-72 rounded-md bg-slate-surface border border-outline floating-panel-shadow p-gutter-lg">
+          <div class="flex items-center justify-between mb-gutter-md">
+            <h2 data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface">Información del medio</h2>
+            <button id="close-info-btn" type="button" aria-label="Cerrar información" class="text-on-surface-variant hover:text-on-surface">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="divide-y divide-outline-variant rounded bg-charcoal-bg border border-outline-variant">
+            <li class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Códec de vídeo</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">H.265 / HEVC 10-bit · 3840x2160</span>
+            </li>
+            <li class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pista de audio</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">DTS-HD MA 5.1 · 48.0 kHz</span>
+            </li>
+            <li class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Decodificador HW</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">Vulkan Video · Zero-Copy</span>
+            </li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 3. RIGHT COLLAPSIBLE PLAYLIST SIDEBAR -->
+      <aside id="playlist-sidebar" aria-label="Lista de reproducción" class="w-72 shrink-0 flex flex-col bg-slate-surface border-l border-outline-variant transition-all duration-panel-toggle">
+        <!-- Sidebar Header -->
+        <div class="p-gutter-md border-b border-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs">
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface hover:text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add</span>
+                <span data-design-text-token="label-sm">Archivos</span>
+              </button>
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface hover:text-primary font-label text-label-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">link</span>
+                <span data-design-text-token="label-sm">URL</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs">
+              <button id="btn-repeat" type="button" aria-label="Repetir" aria-pressed="true" class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-primary/15 text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">repeat</span>
+              </button>
+              <button id="btn-shuffle" type="button" aria-label="Aleatorio" aria-pressed="false" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">shuffle</span>
+              </button>
+              <button id="collapse-playlist-btn" type="button" aria-label="Ocultar lista" title="Ocultar lista" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Search / Filter Input -->
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-title-sm text-on-surface-variant absolute left-gutter-sm pointer-events-none" aria-hidden="true">search</span>
+            <input id="playlist-search" type="search" placeholder="Filtrar lista..." aria-label="Filtrar lista" class="w-full pl-8 pr-gutter-sm py-gutter-xs rounded bg-charcoal-bg border border-outline-variant text-on-surface placeholder-on-surface-variant font-body text-body-sm focus:border-primary focus:ring-0">
+          </div>
+        </div>
+
+        <!-- Scrollable Track List (Copied from Component Kit list-trailing-action) -->
+        <div class="flex-1 overflow-y-auto vlc-scroll p-gutter-sm">
+          <ul id="playlist-items" data-component-id="list-trailing-action" data-component-type="list" data-component-variant="with-trailing-action" class="flex flex-col gap-gutter-xs">
+            <li data-track-title="NeoTokyo_2088_HDR_DirectorCut.mkv" class="playlist-row group flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-primary/10 border-l-2 border-primary cursor-pointer">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums shrink-0">01</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">NeoTokyo_2088_HDR_DirectorCut.mkv</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">02:14:08</span>
+                <button type="button" aria-label="Remove track" class="remove-track-btn text-on-surface-variant hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li data-track-title="Blade_Runner_2049_ColorGrade.mov" class="playlist-row group flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50 cursor-pointer">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">02</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Blade_Runner_2049_ColorGrade.mov</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">00:42:19</span>
+                <button type="button" aria-label="Remove track" class="remove-track-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li data-track-title="Synthwave_Live_Tokyo_Dome.flac" class="playlist-row group flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50 cursor-pointer">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">03</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Synthwave_Live_Tokyo_Dome.flac</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">01:08:45</span>
+                <button type="button" aria-label="Remove track" class="remove-track-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li data-track-title="Dune_Pt2_IMAX_Master_ProRes.mp4" class="playlist-row group flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50 cursor-pointer">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">04</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Dune_Pt2_IMAX_Master_ProRes.mp4</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">00:04:12</span>
+                <button type="button" aria-label="Remove track" class="remove-track-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li data-track-title="Akira_1988_4K_Remaster_JP.mkv" class="playlist-row group flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50 cursor-pointer">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">05</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Akira_1988_4K_Remaster_JP.mkv</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">02:04:33</span>
+                <button type="button" aria-label="Remove track" class="remove-track-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li data-track-title="Orbital_Station_Timelapse_8K.webm" class="playlist-row group flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50 cursor-pointer">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">06</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Orbital_Station_Timelapse_8K.webm</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">00:18:54</span>
+                <button type="button" aria-label="Remove track" class="remove-track-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Playlist Summary Footer -->
+        <div class="px-gutter-md py-gutter-sm border-t border-outline-variant flex items-center justify-between text-on-surface-variant">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">6 pistas · 07:12:51</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">Vulkan HW</span>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 4. BOTTOM TRANSPORT BAR -->
+    <footer class="bg-slate-surface border-t border-outline-variant px-gutter-lg pt-gutter-sm pb-gutter-md flex flex-col gap-gutter-sm shrink-0">
+      <!-- Full-width Seek / Progress Slider with Elapsed, Total, and A-B Loop Markers -->
+      <div class="flex items-center gap-gutter-md">
+        <span id="elapsed-time" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums shrink-0">00:48:12</span>
+
+        <div class="relative flex-1 flex items-center h-5 group">
+          <!-- Track Background -->
+          <div class="w-full h-1 rounded-full bg-surface-container-high relative overflow-visible">
+            <!-- A-B Loop Highlight Span (22% to 58%) -->
+            <div class="absolute inset-y-0 left-[22%] w-[36%] bg-primary/30 border-x-2 border-primary/80"></div>
+            <!-- Active Playback Fill (36%) -->
+            <div id="seek-fill" class="h-full rounded-full bg-primary relative" style="width: 36%;">
+              <span class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3 h-3 rounded-full bg-on-surface border-2 border-primary shadow"></span>
+            </div>
+            <!-- A-B Loop Ticks -->
+            <span data-design-text-token="mono-sm" class="absolute -top-3.5 left-[22%] -translate-x-1/2 text-primary/90 font-mono text-mono-sm leading-none">A</span>
+            <span data-design-text-token="mono-sm" class="absolute -top-3.5 left-[58%] -translate-x-1/2 text-primary/90 font-mono text-mono-sm leading-none">B</span>
+          </div>
+          <input id="seek-slider" type="range" min="0" max="100" value="36" aria-label="Barra de progreso" class="vlc-range absolute inset-0 w-full opacity-0 cursor-pointer">
+        </div>
+
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">02:14:08</span>
+      </div>
+
+      <!-- Balanced 3-Column Transport Row -->
+      <div class="grid grid-cols-3 items-center gap-gutter-md">
+        <!-- Left: Speed Selector & Snapshot -->
+        <div class="flex items-center gap-gutter-xs justify-self-start">
+          <!-- Custom-Styled Playback Speed Pill (0.25x - 4.0x) -->
+          <div class="relative inline-flex items-center">
+            <label for="speed-select" class="sr-only">Velocidad de reproducción</label>
+            <select id="speed-select" aria-label="Velocidad de reproducción" class="appearance-none rounded-full bg-charcoal-bg border border-outline-variant hover:border-outline text-on-surface font-mono text-mono-sm pl-gutter-md pr-7 py-gutter-xs focus:border-primary focus:ring-0 cursor-pointer transition-colors duration-state-change">
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.50x</option>
+              <option value="1.0" selected>1.00x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.50x</option>
+              <option value="2.0">2.00x</option>
+              <option value="4.0">4.00x</option>
+            </select>
+            <span class="material-symbols-outlined text-title-sm text-on-surface-variant pointer-events-none absolute right-2" aria-hidden="true">expand_more</span>
+          </div>
+
+          <!-- Snapshot Camera Button -->
+          <button id="btn-snapshot" type="button" aria-label="Tomar captura" title="Captura" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/70 font-label text-label-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="label-sm">Captura</span>
+          </button>
+        </div>
+
+        <!-- Center: Primary Playback Transport Cluster -->
+        <div class="flex items-center gap-gutter-sm justify-self-center">
+          <button type="button" aria-label="Pista anterior" title="Anterior" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">skip_previous</span>
+          </button>
+
+          <button type="button" aria-label="Avanzar fotograma" title="Fotograma a fotograma" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container-high/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">step_into</span>
+          </button>
+
+          <!-- Play / Pause (Copied from Component Kit button-icon) -->
+          <button id="btn-play-pause" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Reproducir o pausar" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary hover:bg-primary-soft transition-colors duration-state-change mx-gutter-xs">
+            <span id="play-pause-icon" class="material-symbols-outlined text-headline-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+          </button>
+
+          <button type="button" aria-label="Detener" title="Detener" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">stop</span>
+          </button>
+
+          <button type="button" aria-label="Siguiente pista" title="Siguiente" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">skip_next</span>
+          </button>
+        </div>
+
+        <!-- Right: Custom Volume (up to 200%) + Panel Toggles -->
+        <div class="flex items-center gap-gutter-md justify-self-end">
+          <!-- Volume up to 200% -->
+          <div class="flex items-center gap-gutter-xs">
+            <button id="btn-mute" type="button" aria-label="Silenciar volumen" class="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+              <span id="mute-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">volume_up</span>
+            </button>
+            <div class="relative w-20 h-5 flex items-center">
+              <div class="w-full h-1 rounded-full bg-surface-container-high relative">
+                <div id="volume-fill" class="h-full rounded-full bg-primary relative" style="width: 62.5%;">
+                  <span class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-on-surface border border-primary"></span>
+                </div>
+              </div>
+              <input id="volume-slider" type="range" min="0" max="200" value="125" aria-label="Volumen hasta 200 por ciento" class="vlc-range absolute inset-0 w-full opacity-0 cursor-pointer">
+            </div>
+            <span id="volume-val" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums w-10 text-right">125%</span>
+          </div>
+
+          <div class="h-4 w-px bg-outline-variant"></div>
+
+          <!-- Toggle Buttons: Playlist, Effects & Filters, Media Info -->
+          <div class="flex items-center gap-gutter-xs">
+            <button id="toggle-playlist-btn" type="button" aria-label="Mostrar u ocultar lista" aria-pressed="true" title="Lista" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary/15 text-primary font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">queue_music</span>
+              <span data-design-text-token="label-sm">Lista</span>
+            </button>
+
+            <button id="toggle-effects-btn" type="button" aria-label="Mostrar u ocultar efectos y filtros" aria-pressed="true" title="Efectos y filtros" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary/15 text-primary font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-sm">Efectos</span>
+            </button>
+
+            <button id="toggle-info-btn" type="button" aria-label="Mostrar u ocultar información del medio" aria-pressed="false" title="Información del medio" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">info</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Tab switching for Effects & Filters modal
+      const tabs = document.querySelectorAll('.effects-tab');
+      const panels = document.querySelectorAll('[role="tabpanel"]');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t) => {
+            t.setAttribute('aria-selected', 'false');
+            t.setAttribute('tabindex', '-1');
+            t.classList.remove('bg-primary', 'text-on-primary');
+            t.classList.add('text-on-surface-variant');
+          });
+          panels.forEach((p) => p.setAttribute('hidden', ''));
+          tab.setAttribute('aria-selected', 'true');
+          tab.setAttribute('tabindex', '0');
+          tab.classList.add('bg-primary', 'text-on-primary');
+          tab.classList.remove('text-on-surface-variant');
+          const target = document.getElementById(tab.getAttribute('aria-controls'));
+          if (target) target.removeAttribute('hidden');
+        });
+      });
+
+      function setToggleStyle(btn, active) {
+        if (active) {
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.add('bg-primary/15', 'text-primary');
+          btn.classList.remove('text-on-surface-variant');
+        } else {
+          btn.setAttribute('aria-pressed', 'false');
+          btn.classList.remove('bg-primary/15', 'text-primary');
+          btn.classList.add('text-on-surface-variant');
+        }
+      }
+
+      // Toggle Playlist Sidebar
+      const playlistSidebar = document.getElementById('playlist-sidebar');
+      const togglePlaylistBtn = document.getElementById('toggle-playlist-btn');
+      const collapsePlaylistBtn = document.getElementById('collapse-playlist-btn');
+      function setPlaylistVisible(show) {
+        if (show) {
+          playlistSidebar.removeAttribute('hidden');
+          setToggleStyle(togglePlaylistBtn, true);
+        } else {
+          playlistSidebar.setAttribute('hidden', '');
+          setToggleStyle(togglePlaylistBtn, false);
+        }
+      }
+      togglePlaylistBtn.addEventListener('click', () => setPlaylistVisible(playlistSidebar.hasAttribute('hidden')));
+      if (collapsePlaylistBtn) {
+        collapsePlaylistBtn.addEventListener('click', () => setPlaylistVisible(false));
+      }
+
+      // Toggle Effects & Filters Modal
+      const effectsModal = document.getElementById('effects-modal');
+      const toggleEffectsBtn = document.getElementById('toggle-effects-btn');
+      const closeEffectsBtn = document.getElementById('close-effects-btn');
+      function setEffectsVisible(show) {
+        if (show) {
+          effectsModal.removeAttribute('hidden');
+          setToggleStyle(toggleEffectsBtn, true);
+        } else {
+          effectsModal.setAttribute('hidden', '');
+          setToggleStyle(toggleEffectsBtn, false);
+        }
+      }
+      toggleEffectsBtn.addEventListener('click', () => setEffectsVisible(effectsModal.hasAttribute('hidden')));
+      closeEffectsBtn.addEventListener('click', () => setEffectsVisible(false));
+
+      // Toggle Media Info Panel
+      const infoPanel = document.getElementById('media-info-panel');
+      const toggleInfoBtn = document.getElementById('toggle-info-btn');
+      const closeInfoBtn = document.getElementById('close-info-btn');
+      function setInfoVisible(show) {
+        if (show) {
+          infoPanel.removeAttribute('hidden');
+          setToggleStyle(toggleInfoBtn, true);
+        } else {
+          infoPanel.setAttribute('hidden', '');
+          setToggleStyle(toggleInfoBtn, false);
+        }
+      }
+      toggleInfoBtn.addEventListener('click', () => setInfoVisible(infoPanel.hasAttribute('hidden')));
+      closeInfoBtn.addEventListener('click', () => setInfoVisible(false));
+
+      // Play/Pause toggle
+      const playPauseBtn = document.getElementById('btn-play-pause');
+      const playPauseIcon = document.getElementById('play-pause-icon');
+      playPauseBtn.addEventListener('click', () => {
+        playPauseIcon.textContent = playPauseIcon.textContent === 'pause' ? 'play_arrow' : 'pause';
+      });
+
+      // Seek slider
+      const seekSlider = document.getElementById('seek-slider');
+      const seekFill = document.getElementById('seek-fill');
+      seekSlider.addEventListener('input', () => {
+        seekFill.style.width = seekSlider.value + '%';
+      });
+
+      // Volume slider up to 200% & Mute
+      const volSlider = document.getElementById('volume-slider');
+      const volFill = document.getElementById('volume-fill');
+      const volVal = document.getElementById('volume-val');
+      const muteBtn = document.getElementById('btn-mute');
+      const muteIcon = document.getElementById('mute-icon');
+      let lastVol = 125;
+      function syncVolumeUI() {
+        const v = Number(volSlider.value);
+        volVal.textContent = v + '%';
+        if (volFill) volFill.style.width = (v / 200) * 100 + '%';
+        muteIcon.textContent = v === 0 ? 'volume_off' : 'volume_up';
+      }
+      volSlider.addEventListener('input', syncVolumeUI);
+      muteBtn.addEventListener('click', () => {
+        if (Number(volSlider.value) > 0) {
+          lastVol = Number(volSlider.value);
+          volSlider.value = 0;
+        } else {
+          volSlider.value = lastVol || 100;
+        }
+        syncVolumeUI();
+      });
+
+      // EQ Presets & Custom Fader Sync
+      const presets = {
+        flat:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        rock:  [4, 3, 0, -2, -1, 2, 4, 5, 4, 3],
+        pop:   [-1, 2, 4, 4, 2, 0, -1, -1, 2, 3],
+        jazz:  [3, 2, 1, 2, -2, -2, 0, 2, 3, 4],
+        bass:  [8, 6, 4, 2, 0, 0, 0, 0, 0, 0],
+        vocal: [-3, -2, 0, 3, 5, 5, 3, 1, 0, -1]
+      };
+      const eqBands = document.querySelectorAll('.eq-band');
+      const eqVals = document.querySelectorAll('.eq-val');
+      const eqFills = document.querySelectorAll('.eq-fill');
+      const eqThumbs = document.querySelectorAll('.eq-thumb');
+      const presetBtns = document.querySelectorAll('.eq-preset');
+      function updateEqVisuals() {
+        eqBands.forEach((b, i) => {
+          const v = Number(b.value);
+          const pct = Math.round(((v + 12) / 24) * 100);
+          eqVals[i].textContent = v > 0 ? '+' + v : String(v);
+          eqVals[i].classList.toggle('text-primary', v > 0);
+          eqVals[i].classList.toggle('text-on-surface-variant', v <= 0);
+          if (eqFills[i]) eqFills[i].style.height = pct + '%';
+          if (eqThumbs[i]) eqThumbs[i].style.bottom = 'calc(' + pct + '% - 2px)';
+        });
+      }
+      eqBands.forEach((b) => b.addEventListener('input', updateEqVisuals));
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const vals = presets[btn.dataset.preset] || presets.flat;
+          eqBands.forEach((b, i) => { b.value = vals[i]; });
+          updateEqVisuals();
+          presetBtns.forEach((p) => {
+            p.classList.remove('bg-primary/15', 'border', 'border-primary/50', 'text-primary');
+            p.classList.add('bg-charcoal-bg', 'text-on-surface-variant');
+          });
+          btn.classList.add('bg-primary/15', 'border', 'border-primary/50', 'text-primary');
+          btn.classList.remove('bg-charcoal-bg', 'text-on-surface-variant');
+        });
+      });
+
+      // Playlist search & remove
+      const searchInput = document.getElementById('playlist-search');
+      const playlistRows = document.querySelectorAll('.playlist-row');
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.toLowerCase();
+        playlistRows.forEach((row) => {
+          const title = (row.dataset.trackTitle || '').toLowerCase();
+          row.style.display = title.includes(q) ? '' : 'none';
+        });
+      });
+      document.querySelectorAll('.remove-track-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const li = btn.closest('li');
+          if (li) li.remove();
+        });
+      });
+
+      // Subtitle font size live preview
+      const subSizeSlider = document.getElementById('sub-size-slider');
+      const subSizeVal = document.getElementById('sub-size-val');
+      const subOverlay = document.getElementById('subtitle-overlay');
+      subSizeSlider.addEventListener('input', () => {
+        subSizeVal.textContent = subSizeSlider.value + 'px';
+        subOverlay.style.fontSize = subSizeSlider.value + 'px';
+      });
+      const subDelaySlider = document.getElementById('sub-delay-slider');
+      const subDelayVal = document.getElementById('sub-delay-val');
+      subDelaySlider.addEventListener('input', () => {
+        const s = (Number(subDelaySlider.value) / 10).toFixed(1);
+        subDelayVal.textContent = (Number(s) > 0 ? '+' : '') + s + 's';
+      });
+    })();
+  </script>
+
+
+</body></html>

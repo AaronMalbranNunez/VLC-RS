@@ -1,0 +1,771 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VLC-RS — Instalador y Selector de Tema</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="70db1bea2ed0d6f3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'charcoal-bg': '#14161A',
+        'slate-surface': '#181A1F',
+        'vibrant-orange': '#FF8800',
+        'primary': '#FF8800',
+        'on-primary': '#14161A',
+        'primary-container': '#2F1400',
+        'on-primary-container': '#FFB781',
+        'primary-soft': '#DD7500',
+        'on-primary-soft': '#14161A',
+        'surface': '#14161A',
+        'on-surface': '#E2E2E8',
+        'surface-container': '#181A1F',
+        'on-surface-container': '#E2E2E8',
+        'surface-container-high': '#2F3035',
+        'on-surface-container-high': '#FFFFFF',
+        'surface-variant': '#1A1C20',
+        'on-surface-variant': '#AAABB0',
+        'outline': '#45474B',
+        'outline-variant': '#2F3035',
+        'success': '#34D399',
+        'on-success': '#14161A',
+        'error': '#FF5449',
+        'on-error': '#14161A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-toggle': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Dynamic installer theme variables (defaults to Óxido Rust & Terracota) */
+    :root {
+      --inst-bg: #1C100D;
+      --inst-surface: #2A1D18;
+      --inst-surface-alt: #362721;
+      --inst-border: #59413A;
+      --inst-accent: #F06536;
+      --inst-on-accent: #3C0C00;
+      --inst-accent-soft: #FFB59D;
+      --inst-accent-tint: rgba(240, 101, 54, 0.16);
+      --inst-text: #F6DDD6;
+      --inst-muted: #E1BFB5;
+      --inst-glow: rgba(240, 101, 54, 0.14);
+    }
+
+    .inst-backdrop {
+      background-color: var(--inst-bg);
+      color: var(--inst-text);
+      transition: background-color 180ms ease-out, color 180ms ease-out;
+    }
+
+    .inst-window {
+      background-color: var(--inst-surface);
+      border-color: var(--inst-border);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72), 0 0 48px var(--inst-glow);
+      transition: background-color 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+    }
+
+    .inst-sidebar {
+      background-color: var(--inst-bg);
+      border-color: var(--inst-border);
+      transition: background-color 180ms ease-out, border-color 180ms ease-out;
+    }
+
+    .inst-surface-alt {
+      background-color: var(--inst-surface-alt);
+      border-color: var(--inst-border);
+      transition: background-color 180ms ease-out, border-color 180ms ease-out;
+    }
+
+    .inst-border {
+      border-color: var(--inst-border);
+    }
+
+    .inst-text {
+      color: var(--inst-text);
+    }
+
+    .inst-muted {
+      color: var(--inst-muted);
+    }
+
+    .inst-accent-text {
+      color: var(--inst-accent-soft);
+    }
+
+    .inst-accent-bg {
+      background-color: var(--inst-accent);
+      color: var(--inst-on-accent);
+    }
+
+    .inst-accent-tint {
+      background-color: var(--inst-accent-tint);
+      border-color: var(--inst-accent);
+    }
+
+    .inst-step-active {
+      background-color: var(--inst-accent-tint);
+      border-color: var(--inst-accent);
+      color: var(--inst-text);
+    }
+
+    .inst-step-dot-active {
+      background-color: var(--inst-accent);
+      color: var(--inst-on-accent);
+    }
+
+    .inst-step-dot-done {
+      background-color: var(--inst-accent-tint);
+      color: var(--inst-accent-soft);
+      border: 1px solid var(--inst-accent);
+    }
+
+    .inst-step-dot-idle {
+      background-color: var(--inst-surface);
+      color: var(--inst-muted);
+      border: 1px solid var(--inst-border);
+    }
+
+    .theme-card {
+      transition: transform 120ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .theme-card:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="inst-backdrop font-body antialiased">
+  <div class="min-h-screen flex items-center justify-center p-gutter-xl inst-backdrop">
+
+    <!-- Desktop Installer Window -->
+    <div class="w-full max-w-5xl rounded-lg border inst-window overflow-hidden flex flex-col">
+
+      <!-- Window Title Bar -->
+      <header class="flex items-center justify-between px-gutter-lg py-gutter-sm border-b inst-border inst-sidebar">
+        <div class="flex items-center gap-gutter-sm">
+          <svg class="w-5 h-5 shrink-0" style="color: var(--inst-accent);" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"></circle>
+            <path d="M12 4.5L16.5 17.5H7.5L12 4.5Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+            <line x1="9" y1="13" x2="15" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line>
+          </svg>
+          <span data-design-text-token="title-sm" class="font-headline text-title-sm inst-text">Instalador de VLC-RS</span>
+          <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full font-mono text-mono-sm border inst-border inst-muted">v0.9.4 · Rust</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="mono-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full font-mono text-mono-sm border inst-border inst-accent-text">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            FFmpeg 7.1 · Vulkan
+          </span>
+          <div class="flex items-center gap-gutter-xs pl-gutter-sm border-l inst-border">
+            <button type="button" aria-label="Minimizar" class="w-7 h-7 rounded-sm flex items-center justify-center inst-muted hover:opacity-80">
+              <span class="material-symbols-outlined text-title-sm">remove</span>
+            </button>
+            <button type="button" aria-label="Cerrar" class="w-7 h-7 rounded-sm flex items-center justify-center inst-muted hover:opacity-80">
+              <span class="material-symbols-outlined text-title-sm">close</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Body: Left Stepper Sidebar + Right Content -->
+      <div class="grid grid-cols-12 min-h-[580px]">
+
+        <!-- Left Stepper Sidebar -->
+        <aside class="col-span-4 lg:col-span-3 border-r inst-sidebar p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-lg">
+            <!-- Brand Summary -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg inst-text">VLC-RS</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm inst-muted text-pretty">Reproductor multimedia nativo en Rust con aceleración Vulkan.</p>
+            </div>
+
+            <!-- Wizard Steps -->
+            <nav aria-label="Pasos de instalación">
+              <ol class="flex flex-col gap-gutter-sm" id="wizard-steps">
+                <li>
+                  <button type="button" data-step-btn="1" class="w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded border border-transparent text-left transition-colors duration-state-change">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 inst-step-dot-done">
+                      <span class="material-symbols-outlined text-body-sm">check</span>
+                    </span>
+                    <div class="flex flex-col">
+                      <span data-design-text-token="label-md" class="font-label text-label-md inst-text">Bienvenida</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm inst-muted">Licencia MIT / GPL</span>
+                    </div>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" data-step-btn="2" class="w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded border border-transparent text-left transition-colors duration-state-change">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 inst-step-dot-done">
+                      <span class="material-symbols-outlined text-body-sm">check</span>
+                    </span>
+                    <div class="flex flex-col">
+                      <span data-design-text-token="label-md" class="font-label text-label-md inst-text">Componentes</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm inst-muted">Códecs y Vulkan</span>
+                    </div>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" data-step-btn="3" class="w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded border inst-step-active text-left transition-colors duration-state-change">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 inst-step-dot-active">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">3</span>
+                    </span>
+                    <div class="flex flex-col">
+                      <span data-design-text-token="label-md" class="font-label text-label-md inst-text">Tema Visual</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm inst-accent-text" id="sidebar-active-theme">Óxido Rust</span>
+                    </div>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" data-step-btn="4" class="w-full flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded border border-transparent text-left transition-colors duration-state-change">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 inst-step-dot-idle">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">4</span>
+                    </span>
+                    <div class="flex flex-col">
+                      <span data-design-text-token="label-md" class="font-label text-label-md inst-muted">Instalación</span>
+                      <span data-design-text-token="body-sm" class="font-body text-body-sm inst-muted">142 MB requeridos</span>
+                    </div>
+                  </button>
+                </li>
+              </ol>
+            </nav>
+          </div>
+
+          <!-- Destination Path Summary -->
+          <div class="rounded-md p-gutter-md border inst-surface-alt flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm inst-muted">Carpeta de destino</span>
+              <span class="material-symbols-outlined text-title-sm inst-accent-text">folder_open</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm inst-text break-all">C:\Program Files\VLC-RS</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm inst-muted">Espacio libre: 84.2 GB</span>
+          </div>
+        </aside>
+
+        <!-- Right Content Area -->
+        <main class="col-span-8 lg:col-span-9 p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+
+          <!-- STEP 1: Bienvenida (hidden by default) -->
+          <section data-step-panel="1" hidden class="flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg inst-text">Bienvenido al instalador de VLC-RS</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md inst-muted max-w-prose text-pretty">Este asistente configurará VLC-RS en tu equipo con decodificación por hardware Vulkan, motor FFmpeg integrado y tu paleta visual preferida.</p>
+            </div>
+            <div class="rounded-md p-gutter-lg border inst-surface-alt flex flex-col gap-gutter-sm">
+              <span data-design-text-token="title-sm" class="font-headline text-title-sm inst-text">Resumen de la versión 0.9.4</span>
+              <ul class="flex flex-col gap-gutter-xs font-body text-body-sm inst-muted">
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-sm inst-accent-text">check_circle</span>Motor de audio y vídeo escrito en Rust sin dependencias externas.</li>
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-sm inst-accent-text">check_circle</span>Soporte nativo 4K HDR, MKV, FLAC, AV1 y subtítulos ASS/SRT.</li>
+                <li class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-sm inst-accent-text">check_circle</span>Tres paletas oscuras de alto contraste incluidas desde el primer arranque.</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- STEP 2: Componentes (hidden by default) -->
+          <section data-step-panel="2" hidden class="flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg inst-text">Componentes y códecs</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md inst-muted text-pretty">Selecciona los módulos opcionales que deseas instalar junto al núcleo de VLC-RS.</p>
+            </div>
+            <div class="grid grid-cols-1 gap-gutter-sm">
+              <label class="flex items-center justify-between p-gutter-md rounded-md border inst-surface-alt cursor-pointer">
+                <div class="flex items-center gap-gutter-md">
+                  <input type="checkbox" checked disabled class="rounded-sm">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-sm" class="font-headline text-title-sm inst-text">Núcleo VLC-RS + FFmpeg 7.1 (Obligatorio)</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm inst-muted">Reproductor principal, biblioteca multimedia y gestor M3U8.</span>
+                  </div>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm inst-accent-text">98 MB</span>
+              </label>
+              <label class="flex items-center justify-between p-gutter-md rounded-md border inst-surface-alt cursor-pointer">
+                <div class="flex items-center gap-gutter-md">
+                  <input type="checkbox" checked class="rounded-sm">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-sm" class="font-headline text-title-sm inst-text">Aceleración Vulkan HW &amp; Shaders HDR</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm inst-muted">Tone-mapping y escalado por GPU en tiempo real.</span>
+                  </div>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm inst-accent-text">28 MB</span>
+              </label>
+              <label class="flex items-center justify-between p-gutter-md rounded-md border inst-surface-alt cursor-pointer">
+                <div class="flex items-center gap-gutter-md">
+                  <input type="checkbox" checked class="rounded-sm">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-sm" class="font-headline text-title-sm inst-text">Asociación de archivos (.mkv, .mp4, .flac)</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm inst-muted">Añade acceso directo al menú contextual del sistema.</span>
+                  </div>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm inst-accent-text">16 MB</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- STEP 3: Tema Visual (ACTIVE ON LOAD) -->
+          <section data-step-panel="3" class="flex flex-col gap-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg inst-text">Elige tu paleta de color</h1>
+                <p data-design-text-token="body-md" class="font-body text-body-md inst-muted text-pretty">Haz clic en cualquier tema para previsualizarlo al instante en el instalador. Podrás cambiarlo luego en Preferencias.</p>
+              </div>
+              <span data-design-text-token="mono-sm" class="px-gutter-md py-gutter-xs rounded-full font-mono text-mono-sm border inst-border inst-accent-text shrink-0" id="selected-theme-pill">
+                Activo: Óxido Rust
+              </span>
+            </div>
+
+            <!-- 3 Selectable Theme Cards -->
+            <div class="grid grid-cols-3 gap-gutter-md items-stretch" role="radiogroup" aria-label="Selector de paleta de color">
+
+              <!-- Opción 1: Obsidiana & Cian Estudio -->
+              <button type="button" role="radio" aria-checked="false" data-theme-option="obsidian-cyan" class="theme-card text-left flex flex-col justify-between gap-gutter-md rounded-lg p-gutter-md border cursor-pointer h-full" style="background-color: #0E1417; border-color: #3C494E; color: #DDE3E7;">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="title-sm" class="font-headline text-title-sm" style="color: #DDE3E7;">Obsidiana &amp; Cian</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center border shrink-0 theme-radio-dot" style="border-color: #3C494E; background-color: #1A2123;">
+                      <span class="material-symbols-outlined text-body-sm hidden theme-check-icon" style="color: #003543;">check</span>
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full font-mono text-mono-sm" style="background-color: #1A2123; color: #A5E7FF; border: 1px solid #3C494E;">Cine / HDR</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm pt-gutter-xs" style="color: #BBC9CF;">Estética OLED de etalonaje; máxima legibilidad sin fatiga.</p>
+                </div>
+
+                <!-- Mini Player Preview -->
+                <div class="rounded-md p-gutter-sm flex flex-col gap-gutter-xs border" style="background-color: #1A2123; border-color: #3C494E;">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-headline text-label-sm" style="color: #DDE3E7;">VLC-RS</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm" style="color: #A5E7FF;">FFmpeg</span>
+                  </div>
+                  <div class="flex items-center justify-between px-gutter-xs py-gutter-xs rounded-sm border-l-2" style="background-color: rgba(0, 210, 255, 0.12); border-color: #00D2FF;">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm truncate" style="color: #DDE3E7;">NeoTokyo_2088.mkv</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs pt-gutter-xs">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0" style="background-color: #00D2FF; color: #003543;">
+                      <span class="material-symbols-outlined text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                    </span>
+                    <div class="flex-1 h-1 rounded-full" style="background-color: #2F3639;">
+                      <div class="h-full rounded-full w-2/3" style="background-color: #00D2FF;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Swatches -->
+                <div class="grid grid-cols-4 gap-gutter-xs">
+                  <div class="h-5 rounded-sm border" style="background-color: #0E1417; border-color: #3C494E;"></div>
+                  <div class="h-5 rounded-sm border" style="background-color: #1A2123; border-color: #3C494E;"></div>
+                  <div class="h-5 rounded-sm" style="background-color: #00D2FF;"></div>
+                  <div class="h-5 rounded-sm" style="background-color: #A5E7FF;"></div>
+                </div>
+              </button>
+
+              <!-- Opción 2: Óxido Rust & Terracota (Selected by default) -->
+              <button type="button" role="radio" aria-checked="true" data-theme-option="rust-terracotta" class="theme-card text-left flex flex-col justify-between gap-gutter-md rounded-lg p-gutter-md border-2 cursor-pointer h-full" style="background-color: #1C100D; border-color: #F06536; color: #F6DDD6; box-shadow: 0 0 24px rgba(240, 101, 54, 0.18);">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="title-sm" class="font-headline text-title-sm" style="color: #F6DDD6;">Óxido Rust</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 theme-radio-dot" style="background-color: #F06536;">
+                      <span class="material-symbols-outlined text-body-sm theme-check-icon" style="color: #3C0C00;">check</span>
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full font-mono text-mono-sm" style="background-color: #2A1D18; color: #FFB59D; border: 1px solid #59413A;">Rust Nativo</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm pt-gutter-xs" style="color: #E1BFB5;">Tonos cálidos de óxido y cobre alineados con el ecosistema Rust.</p>
+                </div>
+
+                <!-- Mini Player Preview -->
+                <div class="rounded-md p-gutter-sm flex flex-col gap-gutter-xs border" style="background-color: #2A1D18; border-color: #59413A;">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-headline text-label-sm" style="color: #F6DDD6;">VLC-RS</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm" style="color: #FFB59D;">FFmpeg</span>
+                  </div>
+                  <div class="flex items-center justify-between px-gutter-xs py-gutter-xs rounded-sm border-l-2" style="background-color: rgba(240, 101, 54, 0.16); border-color: #F06536;">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm truncate" style="color: #F6DDD6;">NeoTokyo_2088.mkv</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs pt-gutter-xs">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0" style="background-color: #F06536; color: #3C0C00;">
+                      <span class="material-symbols-outlined text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                    </span>
+                    <div class="flex-1 h-1 rounded-full" style="background-color: #40312D;">
+                      <div class="h-full rounded-full w-2/3" style="background-color: #F06536;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Swatches -->
+                <div class="grid grid-cols-4 gap-gutter-xs">
+                  <div class="h-5 rounded-sm border" style="background-color: #1C100D; border-color: #59413A;"></div>
+                  <div class="h-5 rounded-sm border" style="background-color: #2A1D18; border-color: #59413A;"></div>
+                  <div class="h-5 rounded-sm" style="background-color: #F06536;"></div>
+                  <div class="h-5 rounded-sm" style="background-color: #FFB59D;"></div>
+                </div>
+              </button>
+
+              <!-- Opción 3: Grafito & Esmeralda Pro -->
+              <button type="button" role="radio" aria-checked="false" data-theme-option="graphite-emerald" class="theme-card text-left flex flex-col justify-between gap-gutter-md rounded-lg p-gutter-md border cursor-pointer h-full" style="background-color: #0E1511; border-color: #3C4A42; color: #DDE4DD;">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between gap-gutter-xs">
+                    <span data-design-text-token="title-sm" class="font-headline text-title-sm" style="color: #DDE4DD;">Grafito &amp; Esmeralda</span>
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center border shrink-0 theme-radio-dot" style="border-color: #3C4A42; background-color: #1A211D;">
+                      <span class="material-symbols-outlined text-body-sm hidden theme-check-icon" style="color: #003824;">check</span>
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full font-mono text-mono-sm" style="background-color: #1A211D; color: #4EDEA3; border: 1px solid #3C4A42;">Audio / Vulkan</span>
+                  </div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm pt-gutter-xs" style="color: #BBCABF;">Consola técnica de masterización; limpia y de alto contraste.</p>
+                </div>
+
+                <!-- Mini Player Preview -->
+                <div class="rounded-md p-gutter-sm flex flex-col gap-gutter-xs border" style="background-color: #1A211D; border-color: #3C4A42;">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-sm" class="font-headline text-label-sm" style="color: #DDE4DD;">VLC-RS</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm" style="color: #4EDEA3;">FFmpeg</span>
+                  </div>
+                  <div class="flex items-center justify-between px-gutter-xs py-gutter-xs rounded-sm border-l-2" style="background-color: rgba(16, 185, 129, 0.14); border-color: #10B981;">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm truncate" style="color: #DDE4DD;">NeoTokyo_2088.mkv</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs pt-gutter-xs">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full shrink-0" style="background-color: #10B981; color: #003824;">
+                      <span class="material-symbols-outlined text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                    </span>
+                    <div class="flex-1 h-1 rounded-full" style="background-color: #2F3632;">
+                      <div class="h-full rounded-full w-2/3" style="background-color: #10B981;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Swatches -->
+                <div class="grid grid-cols-4 gap-gutter-xs">
+                  <div class="h-5 rounded-sm border" style="background-color: #0E1511; border-color: #3C4A42;"></div>
+                  <div class="h-5 rounded-sm border" style="background-color: #1A211D; border-color: #3C4A42;"></div>
+                  <div class="h-5 rounded-sm" style="background-color: #10B981;"></div>
+                  <div class="h-5 rounded-sm" style="background-color: #4EDEA3;"></div>
+                </div>
+              </button>
+
+            </div>
+
+            <!-- Options Strip -->
+            <div class="rounded-md px-gutter-md py-gutter-sm border inst-surface-alt flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-sm inst-accent-text">palette</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm inst-text">Aplicar el tema seleccionado también al menú contextual y la biblioteca multimedia</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm inst-accent-text shrink-0">Incluido</span>
+            </div>
+          </section>
+
+          <!-- STEP 4: Instalación (hidden by default) -->
+          <section data-step-panel="4" hidden class="flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg inst-text" id="install-heading">Instalando VLC-RS...</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md inst-muted text-pretty" id="install-subtext">Copiando binarios compilados en Rust y configurando el tema seleccionado.</p>
+            </div>
+
+            <div class="rounded-md p-gutter-lg border inst-surface-alt flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md inst-text" id="install-task-label">Extrayendo vlc-rs-core.exe y libffmpeg...</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm inst-accent-text tabular-nums" id="install-percent">100%</span>
+              </div>
+              <div class="w-full h-2 rounded-full overflow-hidden inst-sidebar">
+                <div class="h-full rounded-full transition-all duration-panel-toggle" id="install-progress-bar" style="width: 100%; background-color: var(--inst-accent);"></div>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm inst-muted" id="install-theme-summary">Tema aplicado: Óxido Rust</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-title-sm">check_circle</span>
+                  Listo para iniciar
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Footer Navigation Bar -->
+          <footer class="flex items-center justify-between pt-gutter-md border-t inst-border">
+            <button type="button" id="btn-prev-step" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border inst-border inst-surface-alt inst-text font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-title-sm">arrow_back</span>
+              <span data-design-text-token="label-lg">Atrás</span>
+            </button>
+
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" id="btn-install-now" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded font-label text-label-lg inst-accent-bg hover:opacity-95 transition-opacity duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" id="btn-install-icon">download</span>
+                <span data-design-text-token="label-lg" id="btn-install-label">Instalar VLC-RS</span>
+              </button>
+            </div>
+          </footer>
+
+        </main>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const THEMES = {
+        'obsidian-cyan': {
+          shortName: 'Obsidiana & Cian',
+          bg: '#0E1417',
+          surface: '#1A2123',
+          surfaceAlt: '#242D30',
+          border: '#3C494E',
+          accent: '#00D2FF',
+          onAccent: '#003543',
+          accentSoft: '#A5E7FF',
+          accentTint: 'rgba(0, 210, 255, 0.14)',
+          text: '#DDE3E7',
+          muted: '#BBC9CF',
+          glow: 'rgba(0, 210, 255, 0.14)'
+        },
+        'rust-terracotta': {
+          shortName: 'Óxido Rust',
+          bg: '#1C100D',
+          surface: '#2A1D18',
+          surfaceAlt: '#362721',
+          border: '#59413A',
+          accent: '#F06536',
+          onAccent: '#3C0C00',
+          accentSoft: '#FFB59D',
+          accentTint: 'rgba(240, 101, 54, 0.16)',
+          text: '#F6DDD6',
+          muted: '#E1BFB5',
+          glow: 'rgba(240, 101, 54, 0.16)'
+        },
+        'graphite-emerald': {
+          shortName: 'Grafito & Esmeralda',
+          bg: '#0E1511',
+          surface: '#1A211D',
+          surfaceAlt: '#242E28',
+          border: '#3C4A42',
+          accent: '#10B981',
+          onAccent: '#003824',
+          accentSoft: '#4EDEA3',
+          accentTint: 'rgba(16, 185, 129, 0.14)',
+          text: '#DDE4DD',
+          muted: '#BBCABF',
+          glow: 'rgba(16, 185, 129, 0.14)'
+        }
+      };
+
+      let activeThemeKey = 'rust-terracotta';
+      let currentStep = 3;
+
+      const root = document.documentElement;
+      const themeButtons = document.querySelectorAll('[data-theme-option]');
+      const sidebarThemeLabel = document.getElementById('sidebar-active-theme');
+      const selectedThemePill = document.getElementById('selected-theme-pill');
+      const installThemeSummary = document.getElementById('install-theme-summary');
+      const stepButtons = document.querySelectorAll('[data-step-btn]');
+      const stepPanels = document.querySelectorAll('[data-step-panel]');
+      const btnPrev = document.getElementById('btn-prev-step');
+      const btnInstall = document.getElementById('btn-install-now');
+      const btnInstallLabel = document.getElementById('btn-install-label');
+      const btnInstallIcon = document.getElementById('btn-install-icon');
+
+      function applyTheme(key) {
+        const t = THEMES[key];
+        if (!t) return;
+        activeThemeKey = key;
+
+        root.style.setProperty('--inst-bg', t.bg);
+        root.style.setProperty('--inst-surface', t.surface);
+        root.style.setProperty('--inst-surface-alt', t.surfaceAlt);
+        root.style.setProperty('--inst-border', t.border);
+        root.style.setProperty('--inst-accent', t.accent);
+        root.style.setProperty('--inst-on-accent', t.onAccent);
+        root.style.setProperty('--inst-accent-soft', t.accentSoft);
+        root.style.setProperty('--inst-accent-tint', t.accentTint);
+        root.style.setProperty('--inst-text', t.text);
+        root.style.setProperty('--inst-muted', t.muted);
+        root.style.setProperty('--inst-glow', t.glow);
+
+        if (sidebarThemeLabel) sidebarThemeLabel.textContent = t.shortName;
+        if (selectedThemePill) selectedThemePill.textContent = 'Activo: ' + t.shortName;
+        if (installThemeSummary) installThemeSummary.textContent = 'Tema aplicado: ' + t.shortName;
+
+        themeButtons.forEach((btn) => {
+          const opt = btn.getAttribute('data-theme-option');
+          const optTheme = THEMES[opt];
+          const isSelected = opt === key;
+          const dot = btn.querySelector('.theme-radio-dot');
+          const icon = btn.querySelector('.theme-check-icon');
+
+          btn.setAttribute('aria-checked', String(isSelected));
+          if (isSelected) {
+            btn.classList.remove('border');
+            btn.classList.add('border-2');
+            btn.style.borderColor = optTheme.accent;
+            btn.style.boxShadow = '0 0 24px ' + optTheme.glow;
+            if (dot) {
+              dot.style.backgroundColor = optTheme.accent;
+              dot.style.borderColor = optTheme.accent;
+            }
+            if (icon) icon.classList.remove('hidden');
+          } else {
+            btn.classList.remove('border-2');
+            btn.classList.add('border');
+            btn.style.borderColor = optTheme.border;
+            btn.style.boxShadow = 'none';
+            if (dot) {
+              dot.style.backgroundColor = optTheme.surface;
+              dot.style.borderColor = optTheme.border;
+            }
+            if (icon) icon.classList.add('hidden');
+          }
+        });
+      }
+
+      function goToStep(step) {
+        currentStep = Math.max(1, Math.min(4, step));
+        stepPanels.forEach((panel) => {
+          const pStep = Number(panel.getAttribute('data-step-panel'));
+          panel.hidden = pStep !== currentStep;
+        });
+
+        stepButtons.forEach((btn) => {
+          const bStep = Number(btn.getAttribute('data-step-btn'));
+          const dot = btn.querySelector('span:first-child');
+          btn.classList.remove('inst-step-active');
+          btn.style.borderColor = 'transparent';
+          if (bStep === currentStep) {
+            btn.classList.add('inst-step-active');
+            btn.style.borderColor = 'var(--inst-accent)';
+            if (dot) {
+              dot.className = 'w-6 h-6 rounded-full flex items-center justify-center shrink-0 inst-step-dot-active';
+              dot.innerHTML = '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm">' + bStep + '</span>';
+            }
+          } else if (bStep < currentStep) {
+            if (dot) {
+              dot.className = 'w-6 h-6 rounded-full flex items-center justify-center shrink-0 inst-step-dot-done';
+              dot.innerHTML = '<span class="material-symbols-outlined text-body-sm">check</span>';
+            }
+          } else {
+            if (dot) {
+              dot.className = 'w-6 h-6 rounded-full flex items-center justify-center shrink-0 inst-step-dot-idle';
+              dot.innerHTML = '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm">' + bStep + '</span>';
+            }
+          }
+        });
+
+        if (btnPrev) {
+          btnPrev.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+        }
+        if (btnInstallLabel && btnInstallIcon) {
+          if (currentStep < 3) {
+            btnInstallLabel.textContent = 'Continuar';
+            btnInstallIcon.textContent = 'arrow_forward';
+          } else if (currentStep === 3) {
+            btnInstallLabel.textContent = 'Instalar VLC-RS';
+            btnInstallIcon.textContent = 'download';
+          } else {
+            btnInstallLabel.textContent = 'Abrir VLC-RS';
+            btnInstallIcon.textContent = 'rocket_launch';
+          }
+        }
+      }
+
+      themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.getAttribute('data-theme-option'));
+        });
+      });
+
+      stepButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          goToStep(Number(btn.getAttribute('data-step-btn')));
+        });
+      });
+
+      if (btnPrev) {
+        btnPrev.addEventListener('click', () => {
+          goToStep(currentStep - 1);
+        });
+      }
+
+      if (btnInstall) {
+        btnInstall.addEventListener('click', () => {
+          if (currentStep < 4) {
+            goToStep(currentStep + 1);
+          }
+        });
+      }
+
+      applyTheme('rust-terracotta');
+      goToStep(3);
+    })();
+  </script>
+
+
+</body></html>

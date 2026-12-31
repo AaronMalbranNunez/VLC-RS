@@ -1,0 +1,329 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Default theme tokens: VLC-RS Charcoal & Vibrant Orange */
+:root {
+  --vlc-bg: #14161A;
+  --vlc-surface: #181A1F;
+  --vlc-surface-variant: #1A1C20;
+  --vlc-surface-high: #2F3035;
+  --vlc-accent: #FF8800;
+  --vlc-accent-soft: #FFB781;
+  --vlc-accent-hover: #DD7500;
+  --vlc-accent-tint: rgba(255, 136, 0, 0.14);
+  --vlc-accent-border: rgba(255, 136, 0, 0.45);
+  --vlc-on-accent: #14161A;
+  --vlc-text: #E2E2E8;
+  --vlc-text-muted: #AAABB0;
+  --vlc-outline: rgba(255, 255, 255, 0.14);
+  --vlc-outline-variant: rgba(255, 255, 255, 0.055);
+  --vlc-glow: rgba(255, 136, 0, 0.14);
+  --vlc-success: #34D399;
+  --vlc-error: #FF5449;
+  --vt-x: 50vw;
+  --vt-y: 50vh;
+  --vt-r: 150vmax;
+}
+
+@theme inline {
+  --color-charcoal-bg: var(--vlc-bg);
+  --color-slate-surface: var(--vlc-surface);
+  --color-surface: var(--vlc-bg);
+  --color-surface-container: var(--vlc-surface);
+  --color-surface-container-high: var(--vlc-surface-high);
+  --color-surface-variant: var(--vlc-surface-variant);
+  --color-primary: var(--vlc-accent);
+  --color-primary-soft: var(--vlc-accent-hover);
+  --color-primary-light: var(--vlc-accent-soft);
+  --color-on-primary: var(--vlc-on-accent);
+  --color-on-surface: var(--vlc-text);
+  --color-on-surface-variant: var(--vlc-text-muted);
+  --color-outline: var(--vlc-outline);
+  --color-outline-variant: var(--vlc-outline-variant);
+  --color-success: var(--vlc-success);
+  --color-error: var(--vlc-error);
+
+  --font-display: "Red Hat Text", system-ui, sans-serif;
+  --font-headline: "Red Hat Text", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+  --font-label: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--vlc-bg);
+    color: var(--vlc-text);
+    transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  header,
+  footer,
+  aside,
+  main,
+  section {
+    transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  [role="tab"]:focus-visible,
+  [role="radio"]:focus-visible {
+    outline: 2px solid var(--vlc-accent);
+    outline-offset: 2px;
+  }
+}
+
+.viewport-glow {
+  box-shadow: 0 0 44px var(--vlc-glow), 0 22px 54px rgba(0, 0, 0, 0.65);
+}
+
+.floating-panel-shadow {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.vlc-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.vlc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.vlc-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+}
+.vlc-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom horizontal range sliders matching Stitch exports */
+input[type="range"].vlc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].vlc-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+input[type="range"].vlc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: var(--vlc-accent);
+  margin-top: -4px;
+  box-shadow: 0 0 0 2px var(--vlc-bg), 0 0 8px var(--vlc-glow);
+}
+input[type="range"].vlc-range::-moz-range-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+input[type="range"].vlc-range::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: var(--vlc-accent);
+  border: 2px solid var(--vlc-bg);
+}
+
+/* Invisible vertical range overlay for 10-band studio EQ faders */
+input[type="range"].eq-vertical-overlay {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 24px;
+  height: 96px;
+  opacity: 0;
+  cursor: ns-resize;
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-1.2%, -0.6%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.cinema-ken-burns {
+  animation: kenBurnsSlow 28s ease-in-out infinite;
+}
+
+/* Startup Intro Animations */
+@keyframes splashMarkIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) rotate(-14deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.05) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes splashWordIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    letter-spacing: 0.18em;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    letter-spacing: 0.04em;
+  }
+}
+
+@keyframes splashSweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.5;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes splashGlowPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes workspaceEnter {
+  0% {
+    opacity: 0.01;
+    transform: scale(0.985) translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.splash-mark {
+  animation: splashMarkIn 580ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.splash-word {
+  animation: splashWordIn 560ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+.splash-sweep {
+  transform-origin: left center;
+  animation: splashSweep 820ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.splash-glow {
+  animation: splashGlowPulse 1050ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.workspace-enter {
+  animation: workspaceEnter 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Radial Theme Switch Wave (fallback & accent halo) */
+@keyframes themeWaveExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.55;
+  }
+  65% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.theme-wave-ring {
+  position: fixed;
+  pointer-events: none;
+  z-index: 90;
+  border-radius: 9999px;
+  animation: themeWaveExpand 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Native View Transitions API circular iris wipe */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: themeIrisReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes themeIrisReveal {
+  from {
+    clip-path: circle(0px at var(--vt-x) var(--vt-y));
+  }
+  to {
+    clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-ken-burns,
+  .splash-mark,
+  .splash-word,
+  .splash-sweep,
+  .splash-glow,
+  .workspace-enter,
+  .theme-wave-ring {
+    animation: none !important;
+  }
+
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}

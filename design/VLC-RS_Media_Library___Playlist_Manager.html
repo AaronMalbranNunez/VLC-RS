@@ -1,0 +1,793 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VLC-RS — Media Library &amp; Playlist Manager</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="70db1bea2ed0d6f3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'charcoal-bg': '#14161A',
+        'slate-surface': '#181A1F',
+        'vibrant-orange': '#FF8800',
+        'primary': '#FF8800',
+        'on-primary': '#14161A',
+        'primary-container': '#2F1400',
+        'on-primary-container': '#FFB781',
+        'primary-soft': '#DD7500',
+        'on-primary-soft': '#14161A',
+        'surface': '#14161A',
+        'on-surface': '#E2E2E8',
+        'surface-container': '#181A1F',
+        'on-surface-container': '#E2E2E8',
+        'surface-container-high': '#2F3035',
+        'on-surface-container-high': '#FFFFFF',
+        'surface-variant': '#1A1C20',
+        'on-surface-variant': '#AAABB0',
+        'outline': '#45474B',
+        'outline-variant': '#2F3035',
+        'success': '#34D399',
+        'on-success': '#14161A',
+        'error': '#FF5449',
+        'on-error': '#14161A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-toggle': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Ultra-sleek horizontal range inputs */
+    input[type="range"].vlc-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Thin dark scrollbar */
+    .vlc-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .vlc-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .vlc-scroll::-webkit-scrollbar-thumb {
+      background: #2F3035;
+      border-radius: 9999px;
+    }
+    .vlc-scroll::-webkit-scrollbar-thumb:hover {
+      background: #45474B;
+    }
+  </style>
+</head>
+<body class="bg-charcoal-bg text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col bg-charcoal-bg text-on-surface">
+
+    <!-- 1. TOP MENU BAR (Shared App Shell) -->
+    <header class="flex items-center justify-between px-gutter-lg py-gutter-xs bg-slate-surface border-b border-outline-variant shrink-0">
+      <div class="flex items-center gap-gutter-md">
+        <!-- Rust + VLC-RS Brand Mark -->
+        <div class="flex items-center gap-gutter-sm pr-gutter-md border-r border-outline-variant">
+          <svg class="w-5 h-5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"></circle>
+            <path d="M12 4.5L16.5 17.5H7.5L12 4.5Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+            <line x1="9" y1="13" x2="15" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line>
+          </svg>
+          <span data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface tracking-tight">VLC-RS</span>
+        </div>
+
+        <!-- Compact Menu Items -->
+        <nav aria-label="Application menu">
+          <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex items-center gap-gutter-xs">
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Media</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Playback</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Audio</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Video</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Subtitles</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Tools</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-primary/15 text-primary font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Library</span></button></li>
+            <li><button type="button" class="px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change"><span data-design-text-token="label-md">Help</span></button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Subtle Status Pill -->
+      <div class="flex items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-charcoal-bg border border-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Rust · <span class="text-on-surface">FFmpeg Ready</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE: LEFT LIBRARY SIDEBAR + CENTER MEDIA GRID + RIGHT PLAYLIST MANAGER -->
+    <main class="flex-1 flex min-h-0 overflow-hidden">
+
+      <!-- 2. LEFT LIBRARY & PLAYLISTS SIDEBAR -->
+      <aside aria-label="Library navigation" class="w-56 shrink-0 flex flex-col justify-between bg-slate-surface border-r border-outline-variant p-gutter-md">
+        <div class="flex flex-col gap-gutter-lg overflow-y-auto vlc-scroll">
+          <!-- Library Sources -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Library</span>
+            <nav aria-label="Media categories" class="flex flex-col gap-gutter-xs">
+              <button type="button" class="lib-nav-btn flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm bg-primary/15 text-primary font-label text-label-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">perm_media</span>
+                  <span data-design-text-token="label-md">All Media</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">148</span>
+              </button>
+              <button type="button" class="lib-nav-btn flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">movie</span>
+                  <span data-design-text-token="label-md">4K &amp; HDR Video</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">64</span>
+              </button>
+              <button type="button" class="lib-nav-btn flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">graphic_eq</span>
+                  <span data-design-text-token="label-md">Lossless Audio</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">52</span>
+              </button>
+              <button type="button" class="lib-nav-btn flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">podcasts</span>
+                  <span data-design-text-token="label-md">Streams &amp; URLs</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">12</span>
+              </button>
+              <button type="button" class="lib-nav-btn flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 font-label text-label-md transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">history</span>
+                  <span data-design-text-token="label-md">Recent</span>
+                </span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">20</span>
+              </button>
+            </nav>
+          </div>
+
+          <!-- Playlists Collection -->
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+            <div class="flex items-center justify-between px-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Playlists</span>
+              <button id="new-playlist-btn" type="button" aria-label="New playlist" title="New Playlist" class="inline-flex items-center justify-center w-6 h-6 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container-high/60 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add</span>
+              </button>
+            </div>
+            <ul id="sidebar-playlists" class="flex flex-col gap-gutter-xs">
+              <li>
+                <button type="button" data-playlist-name="Night Drive 4K" class="sidebar-playlist-btn w-full flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-high/70 border-l-2 border-primary text-on-surface font-label text-label-md transition-colors duration-state-change">
+                  <span class="flex items-center gap-gutter-sm truncate">
+                    <span class="material-symbols-outlined text-title-sm text-primary shrink-0" aria-hidden="true">queue_music</span>
+                    <span data-design-text-token="label-md" class="truncate">Night Drive 4K</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums shrink-0">6</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-playlist-name="Color Grading Refs" class="sidebar-playlist-btn w-full flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 font-label text-label-md transition-colors duration-state-change">
+                  <span class="flex items-center gap-gutter-sm truncate">
+                    <span class="material-symbols-outlined text-title-sm shrink-0" aria-hidden="true">palette</span>
+                    <span data-design-text-token="label-md" class="truncate">Color Grading Refs</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums shrink-0">4</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-playlist-name="Tokyo Synthwave" class="sidebar-playlist-btn w-full flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 font-label text-label-md transition-colors duration-state-change">
+                  <span class="flex items-center gap-gutter-sm truncate">
+                    <span class="material-symbols-outlined text-title-sm shrink-0" aria-hidden="true">album</span>
+                    <span data-design-text-token="label-md" class="truncate">Tokyo Synthwave</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums shrink-0">12</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" data-playlist-name="8K Timelapses" class="sidebar-playlist-btn w-full flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm border-l-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 font-label text-label-md transition-colors duration-state-change">
+                  <span class="flex items-center gap-gutter-sm truncate">
+                    <span class="material-symbols-outlined text-title-sm shrink-0" aria-hidden="true">public</span>
+                    <span data-design-text-token="label-md" class="truncate">8K Timelapses</span>
+                  </span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums shrink-0">3</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Storage Indexer Status -->
+        <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between text-on-surface-variant">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">4 folders</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">Rust Indexer</span>
+        </div>
+      </aside>
+
+      <!-- 3. CENTER MEDIA LIBRARY BROWSER -->
+      <section aria-label="Media Library Browser" class="flex-1 flex flex-col min-w-0 bg-charcoal-bg p-gutter-lg gap-gutter-md overflow-hidden">
+        <!-- Header & Actions -->
+        <div class="flex items-center justify-between gap-gutter-sm shrink-0">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface whitespace-nowrap">Media Library</h1>
+            <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-slate-surface border border-outline-variant font-mono text-mono-sm text-on-surface-variant tabular-nums whitespace-nowrap">148 items · 184.6 GB</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <!-- Search Input -->
+            <div class="relative flex items-center w-48">
+              <span class="material-symbols-outlined text-title-sm text-on-surface-variant absolute left-gutter-sm pointer-events-none" aria-hidden="true">search</span>
+              <input id="library-search" type="search" placeholder="Search title, codec..." aria-label="Search media library" class="w-full pl-8 pr-gutter-sm py-gutter-xs rounded-full bg-slate-surface border border-outline-variant text-on-surface placeholder-on-surface-variant font-body text-body-sm focus:border-primary focus:ring-0">
+            </div>
+
+            <!-- Add Folder CTA -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary hover:bg-primary-soft font-label text-label-sm whitespace-nowrap transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">create_new_folder</span>
+              <span data-design-text-token="label-sm">Add Folder</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="flex items-center justify-between gap-gutter-md shrink-0">
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" data-filter="all" class="lib-filter-btn px-gutter-md py-gutter-xs rounded-full bg-primary/15 border border-primary/40 text-primary font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">All Media</span></button>
+            <button type="button" data-filter="hevc" class="lib-filter-btn px-gutter-md py-gutter-xs rounded-full bg-slate-surface border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">4K HEVC</span></button>
+            <button type="button" data-filter="prores" class="lib-filter-btn px-gutter-md py-gutter-xs rounded-full bg-slate-surface border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">ProRes</span></button>
+            <button type="button" data-filter="flac" class="lib-filter-btn px-gutter-md py-gutter-xs rounded-full bg-slate-surface border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">FLAC Lossless</span></button>
+            <button type="button" data-filter="vp9" class="lib-filter-btn px-gutter-md py-gutter-xs rounded-full bg-slate-surface border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change"><span data-design-text-token="label-sm">8K VP9</span></button>
+          </div>
+
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant whitespace-nowrap">Sorted by: Recent</span>
+        </div>
+
+        <!-- 3-Column Media Grid -->
+        <div id="media-grid" class="flex-1 overflow-y-auto vlc-scroll grid grid-cols-3 gap-gutter-md items-stretch content-start pr-gutter-xs">
+
+          <!-- Card 1: Active / Featured Video -->
+          <article data-codec="hevc" data-title="NeoTokyo_2088_HDR_DirectorCut.mkv" class="media-card h-full flex flex-col rounded-md bg-slate-surface border border-primary/50 overflow-hidden group">
+            <div class="relative aspect-video bg-surface-variant overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcCQlTg9z8PvFJbvHkZX68jU8nNlekucaqJKf7J65jeTkeatYif_eVp6aVzRdW-5LQGa4w_hhj8bl_yYGfncxX-axk80OtrUK1b-CdkaNS6mQ6d2oKqhomCPF_et2tMyTjkfeXCdD1JteuX5I2aFMlwsdX4gW7jgQad8P___0w1UqbtQ7RBQ0UYE5nEHnaO_OgdM3l4OqmOid5RhHsJgLLg4cPQKuXODDuqI6XRGi4jujfczYNKPNYEr8pCro" alt="NeoTokyo 2088 HDR Director Cut thumbnail" class="w-full h-full object-cover" data-stitch-original-src="a355800543d5de1b===../../images/video_frame_cinema.jpg">
+              <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-charcoal-bg/90 to-transparent"></div>
+              <span data-design-text-token="mono-sm" class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-charcoal-bg/85 border border-primary/60 text-primary font-mono text-mono-sm">Playing</span>
+              <span data-design-text-token="mono-sm" class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-on-surface tabular-nums">02:14:08</span>
+            </div>
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface truncate">NeoTokyo_2088_HDR_DirectorCut.mkv</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">4K HEVC 10-bit · DTS-HD 5.1</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">42.8 GB</span>
+                <button type="button" data-add-title="NeoTokyo_2088_HDR_DirectorCut.mkv" data-add-dur="02:14:08" class="add-to-queue-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/70 hover:bg-primary hover:text-on-primary text-on-surface font-label text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">playlist_add</span>
+                  <span data-design-text-token="label-sm">Queue</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: ProRes Color Grade -->
+          <article data-codec="prores" data-title="Blade_Runner_2049_ColorGrade.mov" class="media-card h-full flex flex-col rounded-md bg-slate-surface border border-outline-variant hover:border-outline overflow-hidden group transition-colors duration-state-change">
+            <div class="relative aspect-video bg-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-display-md text-on-surface-variant/50" aria-hidden="true">movie_edit</span>
+              <span data-design-text-token="mono-sm" class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-primary">ProRes 422</span>
+              <span data-design-text-token="mono-sm" class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-on-surface tabular-nums">00:42:19</span>
+            </div>
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface truncate">Blade_Runner_2049_ColorGrade.mov</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">3840x2160 · 23.976 fps</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">68.4 GB</span>
+                <button type="button" data-add-title="Blade_Runner_2049_ColorGrade.mov" data-add-dur="00:42:19" class="add-to-queue-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/70 hover:bg-primary hover:text-on-primary text-on-surface font-label text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">playlist_add</span>
+                  <span data-design-text-token="label-sm">Queue</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: FLAC Lossless Audio -->
+          <article data-codec="flac" data-title="Synthwave_Live_Tokyo_Dome.flac" class="media-card h-full flex flex-col rounded-md bg-slate-surface border border-outline-variant hover:border-outline overflow-hidden group transition-colors duration-state-change">
+            <div class="relative aspect-video bg-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-display-md text-primary/60" aria-hidden="true">graphic_eq</span>
+              <span data-design-text-token="mono-sm" class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-primary">FLAC 24-bit</span>
+              <span data-design-text-token="mono-sm" class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-on-surface tabular-nums">01:08:45</span>
+            </div>
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface truncate">Synthwave_Live_Tokyo_Dome.flac</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">96.0 kHz · Stereo Lossless</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">2.1 GB</span>
+                <button type="button" data-add-title="Synthwave_Live_Tokyo_Dome.flac" data-add-dur="01:08:45" class="add-to-queue-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/70 hover:bg-primary hover:text-on-primary text-on-surface font-label text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">playlist_add</span>
+                  <span data-design-text-token="label-sm">Queue</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: IMAX ProRes Master -->
+          <article data-codec="prores" data-title="Dune_Pt2_IMAX_Master_ProRes.mp4" class="media-card h-full flex flex-col rounded-md bg-slate-surface border border-outline-variant hover:border-outline overflow-hidden group transition-colors duration-state-change">
+            <div class="relative aspect-video bg-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-display-md text-on-surface-variant/50" aria-hidden="true">theaters</span>
+              <span data-design-text-token="mono-sm" class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-on-surface">IMAX 1.43:1</span>
+              <span data-design-text-token="mono-sm" class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-on-surface tabular-nums">00:04:12</span>
+            </div>
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface truncate">Dune_Pt2_IMAX_Master_ProRes.mp4</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">ProRes 4444 XQ · Atmos</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">14.2 GB</span>
+                <button type="button" data-add-title="Dune_Pt2_IMAX_Master_ProRes.mp4" data-add-dur="00:04:12" class="add-to-queue-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/70 hover:bg-primary hover:text-on-primary text-on-surface font-label text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">playlist_add</span>
+                  <span data-design-text-token="label-sm">Queue</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: 4K Remaster -->
+          <article data-codec="hevc" data-title="Akira_1988_4K_Remaster_JP.mkv" class="media-card h-full flex flex-col rounded-md bg-slate-surface border border-outline-variant hover:border-outline overflow-hidden group transition-colors duration-state-change">
+            <div class="relative aspect-video bg-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-display-md text-on-surface-variant/50" aria-hidden="true">hd</span>
+              <span data-design-text-token="mono-sm" class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-on-surface">4K HDR10</span>
+              <span data-design-text-token="mono-sm" class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-on-surface tabular-nums">02:04:33</span>
+            </div>
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface truncate">Akira_1988_4K_Remaster_JP.mkv</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">HEVC · JP TrueHD · Sub ES/EN</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">38.6 GB</span>
+                <button type="button" data-add-title="Akira_1988_4K_Remaster_JP.mkv" data-add-dur="02:04:33" class="add-to-queue-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/70 hover:bg-primary hover:text-on-primary text-on-surface font-label text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">playlist_add</span>
+                  <span data-design-text-token="label-sm">Queue</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 6: 8K VP9 Timelapse -->
+          <article data-codec="vp9" data-title="Orbital_Station_Timelapse_8K.webm" class="media-card h-full flex flex-col rounded-md bg-slate-surface border border-outline-variant hover:border-outline overflow-hidden group transition-colors duration-state-change">
+            <div class="relative aspect-video bg-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-display-md text-on-surface-variant/50" aria-hidden="true">satellite_alt</span>
+              <span data-design-text-token="mono-sm" class="absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-on-surface">8K VP9</span>
+              <span data-design-text-token="mono-sm" class="absolute bottom-gutter-sm right-gutter-sm px-gutter-sm py-gutter-xs rounded bg-charcoal-bg/85 font-mono text-mono-sm text-on-surface tabular-nums">00:18:54</span>
+            </div>
+            <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface truncate">Orbital_Station_Timelapse_8K.webm</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">7680x4320 · 60 fps Opus</span>
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">18.5 GB</span>
+                <button type="button" data-add-title="Orbital_Station_Timelapse_8K.webm" data-add-dur="00:18:54" class="add-to-queue-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/70 hover:bg-primary hover:text-on-primary text-on-surface font-label text-label-sm transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">playlist_add</span>
+                  <span data-design-text-token="label-sm">Queue</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 4. RIGHT PLAYLIST MANAGER PANEL -->
+      <aside aria-label="Playlist Manager" class="w-80 shrink-0 flex flex-col bg-slate-surface border-l border-outline-variant">
+        <!-- Playlist Header -->
+        <div class="p-gutter-md border-b border-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Active Playlist</span>
+              <h2 id="active-playlist-title" data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface truncate">Night Drive 4K</h2>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button type="button" aria-label="Export M3U8 playlist" title="Export M3U8" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">ios_share</span>
+              </button>
+              <button id="clear-queue-btn" type="button" aria-label="Clear playlist" title="Clear Playlist" class="inline-flex items-center justify-center w-7 h-7 rounded-sm text-on-surface-variant hover:text-error hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">delete_sweep</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary hover:bg-primary-soft font-label text-label-sm transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+              <span data-design-text-token="label-sm">Play Playlist</span>
+            </button>
+            <button type="button" aria-label="Shuffle playlist" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">shuffle</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Reorderable Queue List -->
+        <div class="flex-1 overflow-y-auto vlc-scroll p-gutter-sm">
+          <ul id="manager-queue" class="flex flex-col gap-gutter-xs">
+            <li class="queue-item group flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm bg-primary/10 border-l-2 border-primary">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="material-symbols-outlined text-title-sm text-primary/70 cursor-grab shrink-0" aria-hidden="true">drag_indicator</span>
+                <span data-design-text-token="mono-sm" class="queue-index font-mono text-mono-sm text-primary tabular-nums shrink-0">01</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">NeoTokyo_2088_HDR_DirectorCut.mkv</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">02:14:08</span>
+                <button type="button" aria-label="Remove from queue" class="remove-queue-btn text-on-surface-variant hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li class="queue-item group flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="material-symbols-outlined text-title-sm text-on-surface-variant/50 cursor-grab shrink-0" aria-hidden="true">drag_indicator</span>
+                <span data-design-text-token="mono-sm" class="queue-index font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">02</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Blade_Runner_2049_ColorGrade.mov</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">00:42:19</span>
+                <button type="button" aria-label="Remove from queue" class="remove-queue-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li class="queue-item group flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="material-symbols-outlined text-title-sm text-on-surface-variant/50 cursor-grab shrink-0" aria-hidden="true">drag_indicator</span>
+                <span data-design-text-token="mono-sm" class="queue-index font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">03</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Synthwave_Live_Tokyo_Dome.flac</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">01:08:45</span>
+                <button type="button" aria-label="Remove from queue" class="remove-queue-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li class="queue-item group flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="material-symbols-outlined text-title-sm text-on-surface-variant/50 cursor-grab shrink-0" aria-hidden="true">drag_indicator</span>
+                <span data-design-text-token="mono-sm" class="queue-index font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">04</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Dune_Pt2_IMAX_Master_ProRes.mp4</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">00:04:12</span>
+                <button type="button" aria-label="Remove from queue" class="remove-queue-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li class="queue-item group flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="material-symbols-outlined text-title-sm text-on-surface-variant/50 cursor-grab shrink-0" aria-hidden="true">drag_indicator</span>
+                <span data-design-text-token="mono-sm" class="queue-index font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">05</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Akira_1988_4K_Remaster_JP.mkv</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">02:04:33</span>
+                <button type="button" aria-label="Remove from queue" class="remove-queue-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+
+            <li class="queue-item group flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span class="material-symbols-outlined text-title-sm text-on-surface-variant/50 cursor-grab shrink-0" aria-hidden="true">drag_indicator</span>
+                <span data-design-text-token="mono-sm" class="queue-index font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">06</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Orbital_Station_Timelapse_8K.webm</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">00:18:54</span>
+                <button type="button" aria-label="Remove from queue" class="remove-queue-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Playlist Summary Footer -->
+        <div class="px-gutter-md py-gutter-sm border-t border-outline-variant flex items-center justify-between text-on-surface-variant">
+          <span id="queue-summary" data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">6 tracks · 07:12:51</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">M3U8 Synced</span>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 5. BOTTOM TRANSPORT BAR (Shared App Shell) -->
+    <footer class="bg-slate-surface border-t border-outline-variant px-gutter-lg pt-gutter-sm pb-gutter-md flex flex-col gap-gutter-sm shrink-0">
+      <!-- Seek / Progress Slider -->
+      <div class="flex items-center gap-gutter-md">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums shrink-0">00:48:12</span>
+        <div class="relative flex-1 flex items-center h-5">
+          <div class="w-full h-1 rounded-full bg-surface-container-high relative">
+            <div id="seek-fill" class="h-full rounded-full bg-primary relative" style="width: 36%;">
+              <span class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3 h-3 rounded-full bg-on-surface border-2 border-primary shadow"></span>
+            </div>
+          </div>
+          <input id="seek-slider" type="range" min="0" max="100" value="36" aria-label="Seek timeline" class="vlc-range absolute inset-0 w-full opacity-0 cursor-pointer">
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">02:14:08</span>
+      </div>
+
+      <!-- Balanced 3-Column Transport Row -->
+      <div class="grid grid-cols-3 items-center gap-gutter-md">
+        <!-- Left: Now Playing Mini Info -->
+        <div class="flex items-center gap-gutter-sm justify-self-start min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcCQlTg9z8PvFJbvHkZX68jU8nNlekucaqJKf7J65jeTkeatYif_eVp6aVzRdW-5LQGa4w_hhj8bl_yYGfncxX-axk80OtrUK1b-CdkaNS6mQ6d2oKqhomCPF_et2tMyTjkfeXCdD1JteuX5I2aFMlwsdX4gW7jgQad8P___0w1UqbtQ7RBQ0UYE5nEHnaO_OgdM3l4OqmOid5RhHsJgLLg4cPQKuXODDuqI6XRGi4jujfczYNKPNYEr8pCro" alt="Now playing cover" class="w-9 h-9 rounded-sm object-cover shrink-0 border border-outline-variant" data-stitch-original-src="a355800543d5de1b===../../images/video_frame_cinema.jpg">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface truncate">NeoTokyo_2088_HDR_DirectorCut.mkv</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">4K HEVC · Playing</span>
+          </div>
+        </div>
+
+        <!-- Center: Primary Playback Transport Cluster -->
+        <div class="flex items-center gap-gutter-sm justify-self-center">
+          <button type="button" aria-label="Previous track" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">skip_previous</span>
+          </button>
+          <button id="btn-play-pause" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play or pause" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary hover:bg-primary-soft transition-colors duration-state-change mx-gutter-xs">
+            <span id="play-pause-icon" class="material-symbols-outlined text-headline-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+          </button>
+          <button type="button" aria-label="Stop" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">stop</span>
+          </button>
+          <button type="button" aria-label="Next track" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">skip_next</span>
+          </button>
+        </div>
+
+        <!-- Right: Volume (up to 200%) + Return to Player -->
+        <div class="flex items-center gap-gutter-md justify-self-end">
+          <div class="flex items-center gap-gutter-xs">
+            <button id="btn-mute" type="button" aria-label="Mute volume" class="inline-flex items-center justify-center w-7 h-7 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+              <span id="mute-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">volume_up</span>
+            </button>
+            <div class="relative w-20 h-5 flex items-center">
+              <div class="w-full h-1 rounded-full bg-surface-container-high relative">
+                <div id="volume-fill" class="h-full rounded-full bg-primary relative" style="width: 62.5%;">
+                  <span class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-on-surface border border-primary"></span>
+                </div>
+              </div>
+              <input id="volume-slider" type="range" min="0" max="200" value="125" aria-label="Volume up to 200 percent" class="vlc-range absolute inset-0 w-full opacity-0 cursor-pointer">
+            </div>
+            <span id="volume-val" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums w-10 text-right">125%</span>
+          </div>
+
+          <div class="h-4 w-px bg-outline-variant"></div>
+
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-high/70 hover:bg-primary hover:text-on-primary text-on-surface font-label text-label-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">smart_display</span>
+            <span data-design-text-token="label-sm">Video View</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Library search & codec filter
+      const searchInput = document.getElementById('library-search');
+      const filterBtns = document.querySelectorAll('.lib-filter-btn');
+      const cards = document.querySelectorAll('.media-card');
+      let activeCodec = 'all';
+
+      function applyFilters() {
+        const q = (searchInput.value || '').toLowerCase();
+        cards.forEach((card) => {
+          const title = (card.dataset.title || '').toLowerCase();
+          const codec = card.dataset.codec || '';
+          const matchText = title.includes(q);
+          const matchCodec = activeCodec === 'all' || codec === activeCodec;
+          card.style.display = matchText && matchCodec ? '' : 'none';
+        });
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCodec = btn.dataset.filter || 'all';
+          filterBtns.forEach((b) => {
+            b.classList.remove('bg-primary/15', 'border-primary/40', 'text-primary');
+            b.classList.add('bg-slate-surface', 'border-outline-variant', 'text-on-surface-variant');
+          });
+          btn.classList.add('bg-primary/15', 'border-primary/40', 'text-primary');
+          btn.classList.remove('bg-slate-surface', 'border-outline-variant', 'text-on-surface-variant');
+          applyFilters();
+        });
+      });
+
+      // Playlist Manager Queue Operations
+      const queueList = document.getElementById('manager-queue');
+      const queueSummary = document.getElementById('queue-summary');
+
+      function refreshQueueIndices() {
+        const items = queueList.querySelectorAll('.queue-item');
+        items.forEach((li, idx) => {
+          const indexEl = li.querySelector('.queue-index');
+          if (indexEl) indexEl.textContent = String(idx + 1).padStart(2, '0');
+        });
+        queueSummary.textContent = items.length + ' tracks · 07:12:51';
+      }
+
+      function bindRemoveBtn(btn) {
+        btn.addEventListener('click', () => {
+          const li = btn.closest('li');
+          if (li) {
+            li.remove();
+            refreshQueueIndices();
+          }
+        });
+      }
+
+      document.querySelectorAll('.remove-queue-btn').forEach(bindRemoveBtn);
+
+      document.querySelectorAll('.add-to-queue-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const title = btn.dataset.addTitle || 'Media_Track.mkv';
+          const dur = btn.dataset.addDur || '00:10:00';
+          const li = document.createElement('li');
+          li.className = 'queue-item group flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm border-l-2 border-transparent hover:bg-surface-container-high/50';
+          li.innerHTML =
+            '<div class="flex items-center gap-gutter-xs min-w-0">' +
+              '<span class="material-symbols-outlined text-title-sm text-on-surface-variant/50 cursor-grab shrink-0" aria-hidden="true">drag_indicator</span>' +
+              '<span data-design-text-token="mono-sm" class="queue-index font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">00</span>' +
+              '<span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate"></span>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-xs shrink-0">' +
+              '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums"></span>' +
+              '<button type="button" aria-label="Remove from queue" class="remove-queue-btn text-on-surface-variant opacity-40 group-hover:opacity-100 hover:text-error transition-colors duration-state-change">' +
+                '<span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>' +
+              '</button>' +
+            '</div>';
+          li.querySelector('.font-body').textContent = title;
+          li.querySelectorAll('.tabular-nums')[1].textContent = dur;
+          queueList.appendChild(li);
+          bindRemoveBtn(li.querySelector('.remove-queue-btn'));
+          refreshQueueIndices();
+        });
+      });
+
+      document.getElementById('clear-queue-btn').addEventListener('click', () => {
+        queueList.innerHTML = '';
+        refreshQueueIndices();
+      });
+
+      // Sidebar Playlist Selection
+      const activePlaylistTitle = document.getElementById('active-playlist-title');
+      document.querySelectorAll('.sidebar-playlist-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-playlist-btn').forEach((b) => {
+            b.classList.remove('bg-surface-container-high/70', 'border-primary', 'text-on-surface');
+            b.classList.add('border-transparent', 'text-on-surface-variant');
+          });
+          btn.classList.add('bg-surface-container-high/70', 'border-primary', 'text-on-surface');
+          btn.classList.remove('border-transparent', 'text-on-surface-variant');
+          activePlaylistTitle.textContent = btn.dataset.playlistName || 'Playlist';
+        });
+      });
+
+      // Transport Controls
+      const playPauseBtn = document.getElementById('btn-play-pause');
+      const playPauseIcon = document.getElementById('play-pause-icon');
+      playPauseBtn.addEventListener('click', () => {
+        playPauseIcon.textContent = playPauseIcon.textContent === 'pause' ? 'play_arrow' : 'pause';
+      });
+
+      const seekSlider = document.getElementById('seek-slider');
+      const seekFill = document.getElementById('seek-fill');
+      seekSlider.addEventListener('input', () => {
+        seekFill.style.width = seekSlider.value + '%';
+      });
+
+      const volSlider = document.getElementById('volume-slider');
+      const volFill = document.getElementById('volume-fill');
+      const volVal = document.getElementById('volume-val');
+      const muteBtn = document.getElementById('btn-mute');
+      const muteIcon = document.getElementById('mute-icon');
+      let lastVol = 125;
+      function syncVolumeUI() {
+        const v = Number(volSlider.value);
+        volVal.textContent = v + '%';
+        if (volFill) volFill.style.width = (v / 200) * 100 + '%';
+        muteIcon.textContent = v === 0 ? 'volume_off' : 'volume_up';
+      }
+      volSlider.addEventListener('input', syncVolumeUI);
+      muteBtn.addEventListener('click', () => {
+        if (Number(volSlider.value) > 0) {
+          lastVol = Number(volSlider.value);
+          volSlider.value = 0;
+        } else {
+          volSlider.value = lastVol || 100;
+        }
+        syncVolumeUI();
+      });
+    })();
+  </script>
+
+
+</body></html>
