@@ -1,4 +1,4 @@
-name: Build Windows EXE
+name: Build Windows EXE (Tauri Rust)
 
 on:
   push:
@@ -18,23 +18,29 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install dependencies
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install web dependencies
         run: npm install --legacy-peer-deps
 
-      - name: Build web bundle for Electron
-        env:
-          ELECTRON_BUILD: 'true'
+      - name: Build web frontend
         run: npm run build
 
-      - name: Install Electron & Builder
-        run: npm install -D --legacy-peer-deps electron electron-builder
+      - name: Install Tauri CLI (CI only)
+        run: npm install --no-save --legacy-peer-deps @tauri-apps/cli@^2
 
-      - name: Package Windows EXE
-        run: npx electron-builder --win --publish never --config electron-builder.json
+      - name: Generate Windows app icons
+        run: npx tauri icon src-tauri/app-icon.png
+
+      - name: Build lightweight Rust Windows EXE & Installer
+        run: npx tauri build
 
       - name: Upload Windows .exe Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: VLC-RS-Windows-EXE
-          path: release/*.exe
+          name: VLC-RS-Windows-Rust-EXE
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/vlc-rs.exe
           if-no-files-found: error
